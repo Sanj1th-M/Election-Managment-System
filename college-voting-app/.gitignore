@@ -37,7 +37,7 @@ frontend/dist/
 backend/dist/
 .vite/
 .terser-cache/
-
+setup_test_data.js
 # =====================================================
 # IDE & OS Files
 # =====================================================
