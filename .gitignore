@@ -1,0 +1,78 @@
+# =====================================================
+# Environment & Secrets
+# =====================================================
+.env
+.env.local
+.env.production
+.env.*.local
+backend/.env
+backend/.env.local
+backend/.env.production
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+
+# =====================================================
+# Dependencies
+# =====================================================
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# =====================================================
+# Uploads & User Data
+# =====================================================
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# =====================================================
+# Build Outputs
+# =====================================================
+dist/
+build/
+*.log
+*.logs
+frontend/dist/
+backend/dist/
+.vite/
+.terser-cache/
+
+# =====================================================
+# IDE & OS Files
+# =====================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# =====================================================
+# Test Coverage
+# =====================================================
+coverage/
+.nyc_output/
+
+# =====================================================
+# Session Store
+# =====================================================
+sessions/
+*.session
+
+# =====================================================
+# Error & Debug Logs
+# =====================================================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =====================================================
+# Production Specific
+# =====================================================
+.env.production.local
+*.tsbuildinfo
+
