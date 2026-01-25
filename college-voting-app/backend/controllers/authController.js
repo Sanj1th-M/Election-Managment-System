@@ -48,8 +48,8 @@ exports.updateProfile = async (req, res) => {
 
         // Prepare updates
         let updateQuery = 'UPDATE Admins SET ';
-        let params = [];
-        let sets = [];
+        const params = [];
+        const sets = [];
         let passwordChanged = false;
 
         // Security Rule #3: Check username uniqueness before updating
