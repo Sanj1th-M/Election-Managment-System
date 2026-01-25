@@ -16,6 +16,7 @@ const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const FileType = require('file-type');
 const fs = require('fs').promises;
+const sharp = require('sharp');
 
 // File upload directory
 const UPLOAD_DIR = path.join(__dirname, '../uploads');
@@ -110,6 +111,62 @@ const validateUpload = async (req, res, next) => {
 };
 
 /**
+ * Process uploaded image with Sharp
+ * - Strip all EXIF metadata (privacy)
+ * - Resize to max dimensions (performance)
+ * - Convert to WebP format (compression)
+ * - Optimize for web delivery
+ */
+const processImage = async (req, res, next) => {
+    if (!req.file) {
+        return next();
+    }
+
+    const originalPath = req.file.path;
+    const maxSize = parseInt(process.env.MAX_IMAGE_SIZE || 800);
+
+    try {
+        // Generate new filename with .webp extension
+        const webpFilename = `${uuidv4()}.webp`;
+        const webpPath = path.join(UPLOAD_DIR, webpFilename);
+
+        // Process image with Sharp
+        await sharp(originalPath)
+            .resize(maxSize, maxSize, {
+                fit: 'inside', // Maintain aspect ratio
+                withoutEnlargement: true // Don't upscale smaller images
+            })
+            .webp({ quality: 85 }) // Convert to WebP with 85% quality
+            .toFile(webpPath);
+
+        // Delete original file
+        await fs.unlink(originalPath);
+
+        // Update req.file to point to processed image
+        req.file.filename = webpFilename;
+        req.file.path = webpPath;
+        req.file.mimetype = 'image/webp';
+
+        console.log(`[IMAGE PROCESSING] Converted ${path.basename(originalPath)} to ${webpFilename}`);
+
+        next();
+    } catch (error) {
+        console.error('[IMAGE PROCESSING ERROR]', error.message);
+
+        // Clean up files on error
+        try {
+            await fs.unlink(originalPath);
+        } catch (cleanupError) {
+            // Ignore cleanup errors
+        }
+
+        return res.status(500).json({
+            error: 'Failed to process image. Please try again.'
+        });
+    }
+};
+
+/**
  * Delete uploaded file (cleanup on error)
  */
 const deleteFile = async (filename) => {
@@ -124,5 +181,6 @@ const deleteFile = async (filename) => {
 module.exports = {
     upload,
     validateUpload,
+    processImage,
     deleteFile
 };

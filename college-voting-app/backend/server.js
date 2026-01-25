@@ -8,6 +8,13 @@
  * =====================================================
  */
 
+// =====================================================
+// CRITICAL: ENFORCE IST TIMEZONE
+// =====================================================
+// Set timezone BEFORE any other code runs
+// This ensures all Date() operations use Indian Standard Time (UTC+5:30)
+process.env.TZ = 'Asia/Kolkata';
+
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
@@ -19,6 +26,7 @@ const cors = require('cors');
 const pool = require('./config/db');
 const { productionErrorHandler, notFoundHandler } = require('./middleware/productionErrorHandler');
 const { apiLimiter } = require('./middleware/rateLimit');
+const { logISTTime } = require('./utils/timeUtils');
 
 // Validate required environment variables
 const requiredEnvVars = [
@@ -152,12 +160,27 @@ const setupRoutes = require('./routes/setup');
 const adminRoutes = require('./routes/admin');
 const voterRoutes = require('./routes/voter');
 const authRoutes = require('./routes/authRoutes');
+const utilRoutes = require('./routes/utils');
 
 // Mount routes
 app.use('/api/setup', setupRoutes);
 app.use(`/api/${process.env.ADMIN_ROUTE}`, adminRoutes); // Secret admin route
 app.use('/api/voter', voterRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/utils', utilRoutes); // Utility routes (initials generator)
+
+// Server time endpoint (for frontend clock synchronization)
+app.get('/api/server-time', (req, res) => {
+    const { getISTTime, formatISTForDB } = require('./utils/timeUtils');
+    const istTime = getISTTime();
+
+    res.json({
+        time: formatISTForDB(istTime),
+        timezone: 'Asia/Kolkata',
+        offset: '+05:30',
+        timestamp: istTime.getTime()
+    });
+});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -196,13 +219,15 @@ app.listen(PORT, () => {
         console.log('='.repeat(50));
         console.log(`\n🚀 Server running on port ${PORT}`);
         console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+        console.log(`🌍 Timezone: ${process.env.TZ} (IST UTC+5:30)`);
+        console.log(`🕒 Server time: ${logISTTime()}`);
         console.log(`🔐 Admin route: /api/${process.env.ADMIN_ROUTE}`);
         console.log(`🗳️  Voter route: /api/voter`);
         console.log(`🔧 Setup route: /api/setup`);
         console.log('\n' + '='.repeat(50) + '\n');
     } else {
         // Minimal production logging
-        console.error(`Server started on port ${PORT}`);
+        console.error(`Server started on port ${PORT} [IST]`);
     }
 });
 

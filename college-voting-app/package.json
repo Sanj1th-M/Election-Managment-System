@@ -1,0 +1,39 @@
+{
+    "name": "mrpc-voting-system",
+    "version": "1.0.0",
+    "description": "College Online Voting System - PERN Stack",
+    "private": true,
+    "workspaces": [
+        "backend",
+        "frontend"
+    ],
+    "scripts": {
+        "prepare": "husky install",
+        "check-all": "npm run lint && npm run security-scan && npm run test:backend && npm run audit:check",
+        "lint": "npm run lint:backend && npm run lint:frontend",
+        "lint:backend": "cd backend && npm run lint",
+        "lint:frontend": "cd frontend && npm run lint",
+        "security-scan": "node scripts/security-scan.js",
+        "test:backend": "cd backend && npm test",
+        "audit:check": "npm run audit:backend && npm run audit:frontend",
+        "audit:backend": "cd backend && npm audit --audit-level=high",
+        "audit:frontend": "cd frontend && npm audit --audit-level=high"
+    },
+    "devDependencies": {
+        "eslint": "^8.56.0",
+        "husky": "^8.0.3",
+        "lint-staged": "^15.2.0",
+        "prettier": "^3.1.1"
+    },
+    "lint-staged": {
+        "*.{js,jsx}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{json,md,css,html}": [
+            "prettier --write"
+        ]
+    },
+    "author": "MODEL RESIDENTIAL POLYTECHNIC COLLEGE",
+    "license": "ISC"
+}

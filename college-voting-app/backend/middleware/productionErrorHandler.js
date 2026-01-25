@@ -38,17 +38,18 @@ const productionErrorHandler = (err, req, res, next) => {
     // Determine if we're in production
     const isProduction = process.env.NODE_ENV === 'production';
 
+    const statusCode = err.statusCode || err.status || 500;
+
     // Production: Hide implementation details
     if (isProduction) {
-        // Determine appropriate status code
-        const statusCode = err.statusCode || err.status || 500;
-
         // For security, only expose minimal information
         const safeError = {
             error: statusCode === 404
                 ? 'Resource not found'
                 : 'Internal server error',
-            status: statusCode
+            status: statusCode,
+            details: null, // Explicitly set details to null unless whitelisted
+            stack: null    // Explicitly set stack to null
         };
 
         // For certain error types, we can safely provide more context
@@ -68,8 +69,6 @@ const productionErrorHandler = (err, req, res, next) => {
     }
 
     // Development: Provide detailed error information
-    const statusCode = err.statusCode || err.status || 500;
-
     res.status(statusCode).json({
         error: err.message || 'Internal server error',
         status: statusCode,
