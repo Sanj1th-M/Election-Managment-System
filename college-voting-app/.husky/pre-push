@@ -1,0 +1,77 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🚀 Running pre-push checks..."
+echo ""
+
+# Run backend tests
+echo "📝 Running Jest tests..."
+cd backend && npm test
+TEST_RESULT=$?
+cd ..
+
+if [ $TEST_RESULT -ne 0 ]; then
+  echo ""
+  echo "❌ Tests failed!"
+  echo "   Please fix the failing tests before pushing."
+  echo "   Run 'npm run test:verbose' in the backend directory for more details."
+  exit 1
+fi
+
+echo "✅ Tests passed!"
+echo ""
+
+# Run security audit on backend
+echo "🔒 Running npm audit (backend)..."
+cd backend && npm audit --audit-level=high --production
+BACKEND_AUDIT=$?
+cd ..
+
+if [ $BACKEND_AUDIT -ne 0 ]; then
+  echo ""
+  echo "❌ Backend has HIGH or CRITICAL vulnerabilities!"
+  echo "   Please run 'npm audit fix' in the backend directory."
+  echo "   If vulnerabilities cannot be fixed automatically, review them carefully."
+  exit 1
+fi
+
+echo "✅ Backend audit passed!"
+echo ""
+
+# Run security audit on frontend
+echo "🔒 Running npm audit (frontend)..."
+cd frontend && npm audit --audit-level=high --production
+FRONTEND_AUDIT=$?
+cd ..
+
+if [ $FRONTEND_AUDIT -ne 0 ]; then
+  echo ""
+  echo "❌ Frontend has HIGH or CRITICAL vulnerabilities!"
+  echo "   Please run 'npm audit fix' in the frontend directory."
+  exit 1
+fi
+
+echo "✅ Frontend audit passed!"
+echo ""
+
+# Run custom security scanner
+echo "🛡️  Running custom security scanner..."
+node scripts/security-scan.js
+SECURITY_RESULT=$?
+
+if [ $SECURITY_RESULT -ne 0 ]; then
+  echo ""
+  echo "❌ Security scan detected issues!"
+  echo "   Please fix the security issues detected above."
+  echo "   Common issues:"
+  echo "   - Hardcoded credentials (use environment variables)"
+  echo "   - Unparameterized SQL queries (use $1, $2 placeholders)"
+  exit 1
+fi
+
+echo "✅ Security scan passed!"
+echo ""
+echo "=========================================="
+echo "✅ All pre-push checks passed!"
+echo "   Proceeding with push..."
+echo "=========================================="
