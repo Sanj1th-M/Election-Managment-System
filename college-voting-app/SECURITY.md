@@ -352,7 +352,26 @@ If you suspect a security breach:
 
 ---
 
+
+---
+
+## 🔍 Automated Security Scanning
+
+### Secret Detection (Gitleaks)
+
+Periodically scan the repository for accidental secret commits:
+
+```bash
+gitleaks detect --source . --verbose
+```
+
+- **Note**: Gitleaks is installed on your system.
+- **Pass Criteria**: "No leaks found"
+
+---
+
 ## 📝 Changelog
+
 
 | Date | Change | Reason |
 |------|--------|--------|

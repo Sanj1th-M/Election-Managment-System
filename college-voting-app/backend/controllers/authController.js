@@ -90,34 +90,20 @@ exports.updateProfile = async (req, res) => {
         const updateResult = await pool.query(updateQuery, params);
         const updatedAdmin = updateResult.rows[0];
 
-        // Security Rule #4: Regenerate session after password change to prevent session fixation
+        // Security Rule #4: Force Logout after password change (Maximum Security)
         if (passwordChanged) {
-            req.session.regenerate((err) => {
+            req.session.destroy((err) => {
                 if (err) {
-                    console.error('Session regeneration error:', err);
+                    console.error('Session destruction error:', err);
                     return res.status(500).json({ error: 'Server error during profile update' });
                 }
 
-                // Restore user data in new session
-                req.session.user = {
-                    id: adminId,
-                    username: newUsername || updatedAdmin.username,
-                    role: 'admin'
-                };
+                // Log audit (fire and forget handled by next auth/login usually, but here manually)
+                logAudit(admin.username, `Updated profile${newUsername ? ' (username changed)' : ''} (password changed) - Forced Logout`).catch(console.error);
 
-                req.session.save((saveErr) => {
-                    if (saveErr) {
-                        console.error('Session save error:', saveErr);
-                        return res.status(500).json({ error: 'Server error during profile update' });
-                    }
-
-                    // Log audit
-                    logAudit(admin.username, `Updated profile${newUsername ? ' (username changed)' : ''}${passwordChanged ? ' (password changed)' : ''}`).catch(console.error);
-
-                    res.json({
-                        message: 'Profile updated successfully',
-                        username: updatedAdmin.username
-                    });
+                res.json({
+                    message: 'Password updated successfully. Please log in with your new password.',
+                    forceLogout: true
                 });
             });
         } else {
@@ -131,10 +117,10 @@ exports.updateProfile = async (req, res) => {
 
             res.json({
                 message: 'Profile updated successfully',
-                username: updatedAdmin.username
+                username: updatedAdmin.username,
+                forceLogout: false
             });
         }
-
     } catch (error) {
         console.error('Update profile error:', error);
         res.status(500).json({ error: 'Server error during profile update' });

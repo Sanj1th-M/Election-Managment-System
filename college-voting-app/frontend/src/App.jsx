@@ -16,14 +16,15 @@ import VoterLayout from './components/VoterLayout';
 import VoterDashboard from './components/VoterDashboard';
 import ActiveElection from './components/ActiveElection';
 import ProtectedRoute from './components/ProtectedRoute';
+import PublicRoute from './components/PublicRoute';
 
 function App() {
     return (
         <ErrorBoundary>
             <BrowserRouter>
                 <Routes>
-                    {/* Public Route */}
-                    <Route path="/" element={<Login />} />
+                    {/* Public Route - Redirects to dashboard if authenticated */}
+                    <Route path="/" element={<PublicRoute><Login /></PublicRoute>} />
 
                     {/* Student Routes (Protected & Wrapped in Layout) */}
                     <Route path="/voter-dashboard" element={<ProtectedRoute><VoterLayout><VoterDashboard /></VoterLayout></ProtectedRoute>} />
@@ -34,8 +35,8 @@ function App() {
                     {/* Admin Route (Secret) */}
                     <Route path={`/${ADMIN_ROUTE}`} element={<AdminDashboard />} />
 
-                    {/* Catch-all redirect */}
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                    {/* Catch-all redirect - Invalid routes go to voter dashboard */}
+                    <Route path="*" element={<Navigate to="/voter-dashboard" replace />} />
                 </Routes>
             </BrowserRouter>
         </ErrorBoundary>

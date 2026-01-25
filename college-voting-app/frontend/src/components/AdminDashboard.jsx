@@ -436,6 +436,19 @@ const CandidatesTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        // Check for duplicate candidate locally
+        const isDuplicate = candidates.some(c =>
+            c.name.trim().toLowerCase() === formData.name.trim().toLowerCase() &&
+            c.position_id == formData.position_id &&
+            c.election_id == formData.election_id
+        );
+
+        if (isDuplicate) {
+            showStatus('Error', 'Candidate with this name already exists for the selected position', 'error');
+            return;
+        }
+
         setLoading(true);
 
         const formDataObj = new FormData();
@@ -837,9 +850,15 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                                 </div>
                                 <div className="flex gap-2">
                                     {!elec.is_active ? (
-                                        <button onClick={() => handleStart(elec.id)} className="btn-primary px-4 py-2">
-                                            Start
-                                        </button>
+                                        new Date() < new Date(elec.end_date) ? (
+                                            <button onClick={() => handleStart(elec.id)} className="btn-primary px-4 py-2">
+                                                Start
+                                            </button>
+                                        ) : (
+                                            <span className="text-zinc-500 font-medium px-4 py-2 cursor-not-allowed">
+                                                Expired
+                                            </span>
+                                        )
                                     ) : (
                                         <button onClick={() => handleStop(elec.id)} className="btn-danger px-4 py-2">
                                             Stop
@@ -899,12 +918,13 @@ const ResultsTab = () => {
         );
     }
 
-    // Group results by position
+    // Group results by position (only positions with candidates)
     const groupedResults = results.reduce((acc, result) => {
-        if (!acc[result.position_title]) {
-            acc[result.position_title] = [];
-        }
+        // Only create position group if there's an actual candidate
         if (result.candidate_name) {
+            if (!acc[result.position_title]) {
+                acc[result.position_title] = [];
+            }
             acc[result.position_title].push(result);
         }
         return acc;
