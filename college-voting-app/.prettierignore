@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+coverage
+.env
+.env.*
+*.log
+*.md
+package-lock.json
+backend/uploads
+frontend/dist
+.husky

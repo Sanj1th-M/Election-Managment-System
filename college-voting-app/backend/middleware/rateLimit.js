@@ -69,7 +69,31 @@ const apiLimiter = rateLimit({
     },
 });
 
+/**
+ * Password Reset Rate Limiter
+ * Strict limit for password reset attempts
+ * 3 attempts per 15 minutes
+ */
+const passwordResetLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 3, // 3 attempts per window
+    message: {
+        error: 'Too many password reset attempts. Please try again after 15 minutes.'
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.ip,
+    skip: (req) => {
+        if (process.env.NODE_ENV === 'development') {
+            const ip = req.ip;
+            return ip === '127.0.0.1' || ip === '::1' || (ip && ip.includes('10.30.'));
+        }
+        return false;
+    },
+});
+
 module.exports = {
     loginLimiter,
-    apiLimiter
+    apiLimiter,
+    passwordResetLimiter
 };
