@@ -1,0 +1,16 @@
+{
+    "extends": [
+        "../.eslintrc.json"
+    ],
+    "env": {
+        "node": true,
+        "es2021": true
+    },
+    "parserOptions": {
+        "ecmaVersion": "latest",
+        "sourceType": "commonjs"
+    },
+    "rules": {
+        "no-process-env": "off"
+    }
+}

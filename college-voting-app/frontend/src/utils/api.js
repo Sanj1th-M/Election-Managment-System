@@ -24,8 +24,9 @@ api.interceptors.response.use(
             // The /voter/status endpoint is expected to return 401 for non-logged-in users
             const url = error.config?.url || '';
             const isStatusCheck = url.includes('/voter/status');
+            const isPasswordReset = url.includes('/voter/reset-password');
 
-            if (!isStatusCheck) {
+            if (!isStatusCheck && !isPasswordReset) {
                 // Redirect to homepage on unauthorized for protected routes
                 window.location.href = '/';
             }

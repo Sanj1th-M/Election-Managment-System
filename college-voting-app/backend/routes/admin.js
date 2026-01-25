@@ -16,8 +16,10 @@ const { verifyAdmin, updateLastActive } = require('../middleware/auth');
 const { loginLimiter } = require('../middleware/rateLimit');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { logAudit } = require('../utils/auditLog');
-const { upload, validateUpload, deleteFile } = require('../utils/fileUpload');
+const { upload, validateUpload, processImage, deleteFile } = require('../utils/fileUpload');
+const { uploadLimiter } = require('../middleware/uploadRateLimit');
 const voterController = require('../controllers/voterController');
+const { validateString, validatePositiveInteger, validateDateRange } = require('../utils/inputValidator');
 
 // Update last active timestamp for any admin action
 router.use(updateLastActive);
@@ -114,16 +116,30 @@ router.get('/positions', asyncHandler(async (req, res) => {
 router.post('/positions', asyncHandler(async (req, res) => {
     const { title, max_votes_allowed, display_order } = req.body;
 
-    if (!title) {
-        return res.status(400).json({ error: 'Position title is required' });
+    // Validate title (1-100 chars, alphanumeric + spaces)
+    const titleValidation = validateString(title, 'Position title', 1, 100, /^[a-zA-Z0-9\s&-]+$/);
+    if (!titleValidation.isValid) {
+        return res.status(400).json({ error: titleValidation.error });
+    }
+
+    // Validate max_votes_allowed (1-10)
+    const maxVotesValidation = validatePositiveInteger(max_votes_allowed || 1, 'Max votes allowed', 1, 10);
+    if (!maxVotesValidation.isValid) {
+        return res.status(400).json({ error: maxVotesValidation.error });
+    }
+
+    // Validate display_order (0-100)
+    const displayOrderValidation = validatePositiveInteger(display_order || 0, 'Display order', 0, 100);
+    if (!displayOrderValidation.isValid) {
+        return res.status(400).json({ error: displayOrderValidation.error });
     }
 
     const result = await pool.query(
         'INSERT INTO Positions (title, max_votes_allowed, display_order) VALUES ($1, $2, $3) RETURNING *',
-        [title, max_votes_allowed || 1, display_order || 0]
+        [titleValidation.value, maxVotesValidation.value, displayOrderValidation.value]
     );
 
-    await logAudit(req.adminUser, `Created position: ${title}`);
+    await logAudit(req.adminUser, `Created position: ${titleValidation.value}`);
 
     res.status(201).json(result.rows[0]);
 }));
@@ -136,16 +152,34 @@ router.put('/positions/:id', asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { title, max_votes_allowed, display_order } = req.body;
 
+    // Validate title
+    const titleValidation = validateString(title, 'Position title', 1, 100, /^[a-zA-Z0-9\s&-]+$/);
+    if (!titleValidation.isValid) {
+        return res.status(400).json({ error: titleValidation.error });
+    }
+
+    // Validate max_votes_allowed
+    const maxVotesValidation = validatePositiveInteger(max_votes_allowed, 'Max votes allowed', 1, 10);
+    if (!maxVotesValidation.isValid) {
+        return res.status(400).json({ error: maxVotesValidation.error });
+    }
+
+    // Validate display_order
+    const displayOrderValidation = validatePositiveInteger(display_order, 'Display order', 0, 100);
+    if (!displayOrderValidation.isValid) {
+        return res.status(400).json({ error: displayOrderValidation.error });
+    }
+
     const result = await pool.query(
         'UPDATE Positions SET title = $1, max_votes_allowed = $2, display_order = $3 WHERE id = $4 RETURNING *',
-        [title, max_votes_allowed, display_order, id]
+        [titleValidation.value, maxVotesValidation.value, displayOrderValidation.value, id]
     );
 
     if (result.rows.length === 0) {
         return res.status(404).json({ error: 'Position not found' });
     }
 
-    await logAudit(req.adminUser, `Updated position: ${title} (ID: ${id})`);
+    await logAudit(req.adminUser, `Updated position: ${titleValidation.value} (ID: ${id})`);
 
     res.json(result.rows[0]);
 }));
@@ -213,40 +247,63 @@ router.get('/candidates', asyncHandler(async (req, res) => {
  * Add new candidate (with photo upload)
  */
 router.post('/candidates',
-    upload.single('photo'),
-    validateUpload,
+    uploadLimiter,           // Rate limit uploads
+    upload.single('photo'),  // Handle file upload
+    validateUpload,          // Validate file type (magic numbers)
+    processImage,            // Process image (EXIF strip, resize, WebP)
     asyncHandler(async (req, res) => {
         const { name, bio, position_id, election_id } = req.body;
 
-        if (!name || !position_id || !election_id) {
-            // Clean up uploaded file if validation fails
-            if (req.file) {
-                await deleteFile(req.file.filename);
+        // Validate candidate name (1-50 chars, letters + spaces)
+        const nameValidation = validateString(name, 'Candidate name', 1, 50, /^[a-zA-Z\s.'-]+$/);
+        if (!nameValidation.isValid) {
+            if (req.file) await deleteFile(req.file.filename);
+            return res.status(400).json({ error: nameValidation.error });
+        }
+
+        // Validate bio if provided (max 200 chars)
+        let sanitizedBio = null;
+        if (bio) {
+            const bioValidation = validateString(bio, 'Bio', 0, 200);
+            if (!bioValidation.isValid) {
+                if (req.file) await deleteFile(req.file.filename);
+                return res.status(400).json({ error: bioValidation.error });
             }
-            return res.status(400).json({
-                error: 'Name, position, and election are required'
-            });
+            sanitizedBio = bioValidation.value;
         }
 
-        if (name.length > 50) {
+        // Validate position_id and election_id
+        const positionValidation = validatePositiveInteger(position_id, 'Position ID', 1, 1000000);
+        if (!positionValidation.isValid) {
             if (req.file) await deleteFile(req.file.filename);
-            return res.status(400).json({ error: 'Candidate name must be 50 characters or less' });
+            return res.status(400).json({ error: positionValidation.error });
         }
 
-        if (bio && bio.length > 200) {
+        const electionValidation = validatePositiveInteger(election_id, 'Election ID', 1, 1000000);
+        if (!electionValidation.isValid) {
             if (req.file) await deleteFile(req.file.filename);
-            return res.status(400).json({ error: 'Bio must be 200 characters or less' });
+            return res.status(400).json({ error: electionValidation.error });
         }
 
-        // Photo URL (relative path)
+        // Check for duplicate candidate (same name, position, and election)
+        const duplicateCheck = await pool.query(
+            'SELECT id FROM Candidates WHERE name = $1 AND position_id = $2 AND election_id = $3',
+            [nameValidation.value, positionValidation.value, electionValidation.value]
+        );
+
+        if (duplicateCheck.rows.length > 0) {
+            if (req.file) await deleteFile(req.file.filename);
+            return res.status(400).json({ error: 'Candidate with this name already exists for this position in this election' });
+        }
+
         const photo_url = req.file ? `/uploads/${req.file.filename}` : null;
 
         const result = await pool.query(
             'INSERT INTO Candidates (name, bio, photo_url, position_id, election_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-            [name, bio, photo_url, position_id, election_id]
+            [nameValidation.value, sanitizedBio, photo_url, positionValidation.value, electionValidation.value]
         );
 
-        await logAudit(req.adminUser, `Added candidate: ${name} for position ID ${position_id}`);
+        await logAudit(req.adminUser, `Added candidate: ${nameValidation.value} for position ID ${positionValidation.value}`);
 
         res.status(201).json(result.rows[0]);
     })
@@ -335,6 +392,23 @@ router.delete('/voters/:registration_number', asyncHandler(voterController.delet
  * Get all elections
  */
 router.get('/elections', asyncHandler(async (req, res) => {
+    // Check for and auto-stop any expired active elections
+    const activeElections = await pool.query(
+        'SELECT id, end_date FROM Elections WHERE is_active = TRUE'
+    );
+
+    const { isPastDeadlineIST } = require('../utils/timeUtils');
+
+    for (const election of activeElections.rows) {
+        if (isPastDeadlineIST(election.end_date)) {
+            await pool.query(
+                'UPDATE Elections SET is_active = FALSE WHERE id = $1',
+                [election.id]
+            );
+            await logAudit(req.adminUser, `Auto-stopped election (expired): ID ${election.id}`);
+        }
+    }
+
     const result = await pool.query(
         'SELECT * FROM Elections ORDER BY created_at DESC'
     );
@@ -349,24 +423,24 @@ router.get('/elections', asyncHandler(async (req, res) => {
 router.post('/elections', asyncHandler(async (req, res) => {
     const { name, start_date, end_date } = req.body;
 
-    if (!name || !start_date || !end_date) {
-        return res.status(400).json({
-            error: 'Name, start date, and end date are required'
-        });
+    // Validate election name (1-50 chars, alphanumeric + spaces)
+    const nameValidation = validateString(name, 'Election name', 1, 50, /^[a-zA-Z0-9\s&-]+$/);
+    if (!nameValidation.isValid) {
+        return res.status(400).json({ error: nameValidation.error });
     }
 
-    if (name.length > 50) {
-        return res.status(400).json({
-            error: 'Election name must be 50 characters or less'
-        });
+    // Validate date range
+    const dateRangeValidation = validateDateRange(start_date, end_date);
+    if (!dateRangeValidation.isValid) {
+        return res.status(400).json({ error: dateRangeValidation.error });
     }
 
     const result = await pool.query(
         'INSERT INTO Elections (name, start_date, end_date) VALUES ($1, $2, $3) RETURNING *',
-        [name, start_date, end_date]
+        [nameValidation.value, start_date, end_date]
     );
 
-    await logAudit(req.adminUser, `Created election: ${name}`);
+    await logAudit(req.adminUser, `Created election: ${nameValidation.value}`);
 
     res.status(201).json(result.rows[0]);
 }));
@@ -377,19 +451,31 @@ router.post('/elections', asyncHandler(async (req, res) => {
  */
 router.post('/elections/:id/start', asyncHandler(async (req, res) => {
     const { id } = req.params;
+    const { isPastDeadlineIST } = require('../utils/timeUtils');
 
-    // Deactivate all other elections
+    // 1. Check if election exists and is not expired
+    const electionCheck = await pool.query('SELECT * FROM Elections WHERE id = $1', [id]);
+
+    if (electionCheck.rows.length === 0) {
+        return res.status(404).json({ error: 'Election not found' });
+    }
+
+    const election = electionCheck.rows[0];
+
+    if (isPastDeadlineIST(election.end_date)) {
+        return res.status(400).json({
+            error: 'Cannot start this election: The election end time has passed.'
+        });
+    }
+
+    // 2. Deactivate all other elections
     await pool.query('UPDATE Elections SET is_active = FALSE');
 
-    // Activate this election
+    // 3. Activate this election
     const result = await pool.query(
         'UPDATE Elections SET is_active = TRUE WHERE id = $1 RETURNING *',
         [id]
     );
-
-    if (result.rows.length === 0) {
-        return res.status(404).json({ error: 'Election not found' });
-    }
 
     await logAudit(req.adminUser, `Started election: ${result.rows[0].name} (ID: ${id})`);
 
@@ -454,7 +540,7 @@ router.get('/results', asyncHandler(async (req, res) => {
         });
     }
 
-    // Get results grouped by position
+    // Get results grouped by position (only positions with candidates)
     const results = await pool.query(`
         SELECT 
             p.title as position_title,
@@ -462,7 +548,7 @@ router.get('/results', asyncHandler(async (req, res) => {
             c.photo_url,
             COUNT(v.id) as vote_count
         FROM Positions p
-        LEFT JOIN Candidates c ON c.position_id = p.id
+        INNER JOIN Candidates c ON c.position_id = p.id
         LEFT JOIN Votes v ON v.candidate_id = c.id
         GROUP BY p.id, p.title, p.display_order, c.id, c.name, c.photo_url
         ORDER BY p.display_order, vote_count DESC
