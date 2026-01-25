@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Running pre-commit checks..."
+echo "   - Linting and formatting staged files"
+echo ""
+
+npx lint-staged
+
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "❌ Pre-commit check failed!"
+  echo "   Please fix the linting/formatting issues above."
+  exit 1
+fi
+
+echo ""
+echo "✅ Pre-commit checks passed!"
