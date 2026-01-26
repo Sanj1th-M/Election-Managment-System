@@ -297,7 +297,7 @@ const AdminDashboard = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 rounded-xl font-medium transition-all capitalize ${
+                className={`px-6 py-3 rounded-xl font-medium transition-all uppercase tracking-wider font-audiowide ${
                   activeTab === tab
                     ? 'bg-white/15 text-white'
                     : 'text-zinc-400 hover:text-white hover:bg-white/5'
