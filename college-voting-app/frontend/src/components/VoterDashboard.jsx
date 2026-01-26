@@ -21,6 +21,7 @@ import {
   Save,
   X,
 } from 'lucide-react';
+import AntigravityBackground from './AntigravityBackground';
 
 /**
  * PRO-LEVEL VOTER PORTAL
@@ -383,10 +384,7 @@ const VoterDashboard = () => {
       />
 
       {/* Dynamic Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/5 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/5 blur-[120px] rounded-full"></div>
-      </div>
+      <AntigravityBackground variant="nebula" />
 
       {/* NAVIGATION HEADER */}
       <nav className="sticky top-0 z-50 bg-zinc-950/70 backdrop-blur-2xl border-b border-white/5 px-6 py-4">

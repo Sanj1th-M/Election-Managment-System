@@ -103,7 +103,7 @@ const Login = () => {
   if (checkingStatus) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <AntigravityBackground />
+        <AntigravityBackground variant="classic" />
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -119,7 +119,7 @@ const Login = () => {
   // LOGIN FORM (When not logged in)
   return (
     <div className="min-h-screen flex items-center justify-center py-8 relative overflow-hidden">
-      <AntigravityBackground />
+      <AntigravityBackground variant="classic" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
