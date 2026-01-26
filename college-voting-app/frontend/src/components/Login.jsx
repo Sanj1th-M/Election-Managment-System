@@ -154,7 +154,7 @@ const Login = () => {
           transition={{ delay: 0.4 }}
           className="glass-card p-8"
         >
-          <h2 className="text-2xl font-semibold mb-6">Student Login</h2>
+          <h2 className="text-2xl font-bold mb-6 font-fashion tracking-tight">Student Login</h2>
 
           {error && (
             <motion.div
@@ -169,7 +169,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Registration Number */}
             <div>
-              <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+              <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
                 Register Number
               </label>
               <input
@@ -192,7 +192,7 @@ const Login = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+              <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
                 Password
               </label>
               <div className="relative">
