@@ -251,7 +251,7 @@ const AdminDashboard = () => {
           className="flex justify-between items-center mb-8"
         >
           <div>
-            <h1 className="text-4xl text-chrome">Admin Dashboard</h1>
+            <h1 className="text-4xl text-chrome">ADMIN DASHBOARD</h1>
             <p className="text-zinc-400 mt-1">Manage voting system</p>
           </div>
           <div className="flex gap-4 items-center">
