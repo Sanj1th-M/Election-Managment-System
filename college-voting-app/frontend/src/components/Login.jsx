@@ -133,7 +133,7 @@ const Login = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-4xl mb-2 text-chrome"
+            className="text-4xl mb-2 text-chrome font-audiowide"
           >
             MRPC VOTING
           </motion.h1>
@@ -154,7 +154,7 @@ const Login = () => {
           transition={{ delay: 0.4 }}
           className="glass-card p-8"
         >
-          <h2 className="text-2xl font-bold mb-6 font-fashion tracking-tight">Student Login</h2>
+          <h2 className="text-2xl font-bold mb-6 font-audiowide">Student Login</h2>
 
           {error && (
             <motion.div
@@ -169,7 +169,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Registration Number */}
             <div>
-              <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
+              <label className="block text-xs font-semibold mb-2 text-zinc-500 uppercase tracking-widest font-minimal">
                 Register Number
               </label>
               <input
@@ -192,7 +192,7 @@ const Login = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
+              <label className="block text-xs font-semibold mb-2 text-zinc-500 uppercase tracking-wider font-minimal">
                 Password
               </label>
               <div className="relative">

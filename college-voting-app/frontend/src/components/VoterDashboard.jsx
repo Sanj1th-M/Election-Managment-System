@@ -432,7 +432,7 @@ const VoterDashboard = () => {
             {/* Header Area */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
               <div>
-                <h2 className="text-4xl text-chrome">STUDENT PORTAL</h2>
+                <h2 className="text-4xl text-chrome font-audiowide">STUDENT PORTAL</h2>
                 <p className="text-zinc-500 font-medium">
                   Model Residential Polytechnic College, Kuzhalmannam
                 </p>
