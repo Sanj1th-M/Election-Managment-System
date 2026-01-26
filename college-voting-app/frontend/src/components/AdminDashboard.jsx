@@ -18,7 +18,6 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ConfirmationModal from './ConfirmationModal';
 import ProfileModal from './ProfileModal';
 import StatusModal from './StatusModal';
-
 import AntigravityBackground from './AntigravityBackground';
 
 const AdminDashboard = () => {
@@ -131,7 +130,7 @@ const AdminDashboard = () => {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-        <AntigravityBackground />
+        <AntigravityBackground variant="classic" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -242,8 +241,9 @@ const AdminDashboard = () => {
 
   // Dashboard Screen
   return (
-    <div className="min-h-screen py-8 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen py-8 px-4 relative">
+      <AntigravityBackground variant="nebula" color="red" />
+      <div className="max-w-7xl mx-auto relative z-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
