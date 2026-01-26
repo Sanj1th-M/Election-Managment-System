@@ -1,9 +1,11 @@
 {
-    "extends": [
-        "../.eslintrc.json"
-    ],
-    "env": {
-        "node": true,
-        "es2021": true
-    }
+  "extends": ["../.eslintrc.json"],
+  "env": {
+    "node": true,
+    "es2021": true
+  },
+  "rules": {
+    "no-console": "off",
+    "no-process-exit": "off"
+  }
 }

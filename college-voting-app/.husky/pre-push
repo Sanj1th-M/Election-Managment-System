@@ -2,6 +2,7 @@
 . "$(dirname -- "$0")/_/husky.sh"
 
 echo "🚀 Running pre-push checks..."
+cd college-voting-app || exit 1
 echo ""
 
 # Run backend tests
