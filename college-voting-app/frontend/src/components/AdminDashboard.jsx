@@ -142,7 +142,7 @@ const AdminDashboard = () => {
           </div>
 
           <div className="glass-card p-8">
-            <h2 className="text-2xl font-semibold mb-6">Admin Login</h2>
+            <h2 className="text-2xl font-bold mb-6 font-fashion tracking-tight">Admin Login</h2>
 
             {error && (
               <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-4">
@@ -152,7 +152,7 @@ const AdminDashboard = () => {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+                <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
                   Username
                 </label>
                 <input
@@ -167,7 +167,7 @@ const AdminDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+                <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
                   Password
                 </label>
                 <div className="relative">
