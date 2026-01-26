@@ -152,7 +152,9 @@ const AdminDashboard = () => {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">Username</label>
+                <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+                  Username
+                </label>
                 <input
                   type="text"
                   value={loginData.username}
@@ -165,7 +167,9 @@ const AdminDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">Password</label>
+                <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+                  Password
+                </label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
