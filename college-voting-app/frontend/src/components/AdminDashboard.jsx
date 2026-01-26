@@ -137,12 +137,12 @@ const AdminDashboard = () => {
           className="w-[92%] mx-auto max-w-[400px] relative z-10"
         >
           <div className="text-center mb-8">
-            <h1 className="text-4xl mb-2 text-chrome">ADMIN PORTAL</h1>
+            <h1 className="text-4xl mb-2 text-chrome font-audiowide">ADMIN PORTAL</h1>
             <p className="text-zinc-400">MRPC VOTING SYSTEM</p>
           </div>
 
           <div className="glass-card p-8">
-            <h2 className="text-2xl font-bold mb-6 font-fashion tracking-tight">Admin Login</h2>
+            <h2 className="text-2xl font-bold mb-6 font-audiowide">Admin Login</h2>
 
             {error && (
               <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-4">
@@ -152,7 +152,7 @@ const AdminDashboard = () => {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
+                <label className="block text-xs font-semibold mb-2 text-zinc-500 uppercase tracking-widest font-minimal">
                   Username
                 </label>
                 <input
@@ -167,7 +167,7 @@ const AdminDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold mb-2 text-zinc-400 font-fashion tracking-widest">
+                <label className="block text-xs font-semibold mb-2 text-zinc-500 uppercase tracking-widest font-minimal">
                   Password
                 </label>
                 <div className="relative">
@@ -255,7 +255,7 @@ const AdminDashboard = () => {
           className="flex justify-between items-center mb-8"
         >
           <div>
-            <h1 className="text-4xl text-chrome">ADMIN DASHBOARD</h1>
+            <h1 className="text-4xl text-chrome font-audiowide">ADMIN DASHBOARD</h1>
             <p className="text-zinc-400 mt-1">Manage voting system</p>
           </div>
           <div className="flex gap-4 items-center">
