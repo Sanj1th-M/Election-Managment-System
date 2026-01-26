@@ -169,7 +169,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Registration Number */}
             <div>
-              <label className="block text-sm font-medium mb-2 text-zinc-300">
+              <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
                 Register Number
               </label>
               <input
@@ -192,7 +192,9 @@ const Login = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium mb-2 text-zinc-300">Password</label>
+              <label className="block text-sm font-medium mb-2 text-zinc-300 font-futura">
+                Password
+              </label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
