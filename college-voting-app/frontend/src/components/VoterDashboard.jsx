@@ -406,7 +406,7 @@ const VoterDashboard = () => {
               <button
                 key={tab}
                 onClick={() => setCurrentTab(tab)}
-                className={`text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`text-[10px] font-black uppercase tracking-widest transition-all font-audiowide ${
                   currentTab === tab ? 'text-white' : 'text-zinc-600 hover:text-zinc-400'
                 }`}
               >
