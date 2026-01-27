@@ -22,65 +22,84 @@ const { validatePassword } = require('../utils/passwordValidator');
  * Create first admin account
  * This route only works when no admins exist
  */
-router.post('/', checkSetupStatus, asyncHandler(async (req, res) => {
+router.post(
+  '/',
+  checkSetupStatus,
+  asyncHandler(async (req, res) => {
     const { username, password } = req.body;
 
     // Validation
     if (!username || !password) {
-        return res.status(400).json({
-            error: 'Username and password are required'
-        });
+      return res.status(400).json({
+        error: 'Username and password are required',
+      });
+    }
+
+    // Security Rule: Require a SETUP_KEY from environment to prevent unauthorized initial setup
+    // This prevents automated bots from claiming the admin account if the server is exposed
+    // before the legitimate owner can perform the setup.
+    const setupKey = req.headers['x-setup-key'] || req.body.setupKey;
+    if (process.env.SETUP_KEY && setupKey !== process.env.SETUP_KEY) {
+      return res.status(403).json({
+        error:
+          'Unauthorized: Invalid or missing Setup Key. Please provide the key defined in your server configuration.',
+      });
     }
 
     // Validate password complexity
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.isValid) {
-        return res.status(400).json({
-            error: passwordValidation.message
-        });
+      return res.status(400).json({
+        error: passwordValidation.message,
+      });
     }
 
     // Hash password (12 rounds for security)
     const password_hash = await bcrypt.hash(password, 12);
 
     // Create admin
-    await pool.query(
-        'INSERT INTO Admins (username, password_hash, role) VALUES ($1, $2, $3)',
-        [username, password_hash, 'admin']
-    );
+    await pool.query('INSERT INTO Admins (username, password_hash, role) VALUES ($1, $2, $3)', [
+      username,
+      password_hash,
+      'admin',
+    ]);
 
     // Log audit (first entry)
-    await pool.query(
-        'INSERT INTO Audit_Logs (admin_user, action) VALUES ($1, $2)',
-        ['SYSTEM', `First admin account created: ${username}`]
-    );
+    await pool.query('INSERT INTO Audit_Logs (admin_user, action) VALUES ($1, $2)', [
+      'SYSTEM',
+      `First admin account created: ${username}`,
+    ]);
 
     res.status(201).json({
-        message: 'Admin account created successfully',
-        username: username
+      message: 'Admin account created successfully',
+      username: username,
     });
-}));
+  })
+);
 
 /**
  * GET /api/setup/status
  * Check if setup is completed
  * Security: Does not reveal admin count to prevent information disclosure
  */
-router.get('/status', asyncHandler(async (req, res) => {
+router.get(
+  '/status',
+  asyncHandler(async (req, res) => {
     const result = await pool.query('SELECT COUNT(*) as count FROM Admins');
     const adminCount = parseInt(result.rows[0].count);
 
     // If admins exist, return 404 to prevent information disclosure
     if (adminCount > 0) {
-        return res.status(404).json({
-            error: 'Not found'
-        });
+      return res.status(404).json({
+        error: 'Not found',
+      });
     }
 
     // Only reveal setup status if no admins exist (setup incomplete)
     res.json({
-        setupCompleted: false
+      setupCompleted: false,
     });
-}));
+  })
+);
 
 module.exports = router;

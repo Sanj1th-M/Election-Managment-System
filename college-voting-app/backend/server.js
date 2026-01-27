@@ -30,38 +30,47 @@ const { logISTTime } = require('./utils/timeUtils');
 
 // Validate required environment variables
 const requiredEnvVars = [
-    'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME',
-    'SESSION_SECRET', 'ADMIN_ROUTE'
+  'DB_HOST',
+  'DB_PORT',
+  'DB_USER',
+  'DB_PASSWORD',
+  'DB_NAME',
+  'SESSION_SECRET',
+  'ADMIN_ROUTE',
 ];
 
 for (const envVar of requiredEnvVars) {
-    if (!process.env[envVar]) {
-        console.error(`❌ Missing required environment variable: ${envVar}`);
+  if (!process.env[envVar]) {
+    console.error(`❌ Missing required environment variable: ${envVar}`);
 
-        // Extra critical warning for SESSION_SECRET
-        if (envVar === 'SESSION_SECRET') {
-            console.error('\n' + '='.repeat(60));
-            console.error('🔴 CRITICAL SECURITY ERROR - SESSION_SECRET NOT SET');
-            console.error('='.repeat(60));
-            console.error('The SESSION_SECRET environment variable is critical for');
-            console.error('secure session management and MUST be set before starting');
-            console.error('the server.');
-            console.error('\nTo fix:');
-            console.error('  1. Copy .env.example to .env');
-            console.error('  2. Generate a secure random secret:');
-            console.error('     node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"');
-            console.error('  3. Set SESSION_SECRET in your .env file');
-            console.error('  4. Restart the server');
-            console.error('\n⚠️  PRODUCTION SECURITY REMINDER:');
-            console.error('  - Rotate SESSION_SECRET regularly (every 90-180 days)');
-            console.error('  - Use different secrets for dev/staging/production');
-            console.error('  - Never commit secrets to version control');
-            console.error('  - Store production secrets in secure vaults (AWS Secrets Manager, HashiCorp Vault, etc.)');
-            console.error('='.repeat(60) + '\n');
-        }
-
-        process.exit(1);
+    // Extra critical warning for SESSION_SECRET
+    if (envVar === 'SESSION_SECRET') {
+      console.error('\n' + '='.repeat(60));
+      console.error('🔴 CRITICAL SECURITY ERROR - SESSION_SECRET NOT SET');
+      console.error('='.repeat(60));
+      console.error('The SESSION_SECRET environment variable is critical for');
+      console.error('secure session management and MUST be set before starting');
+      console.error('the server.');
+      console.error('\nTo fix:');
+      console.error('  1. Copy .env.example to .env');
+      console.error('  2. Generate a secure random secret:');
+      console.error(
+        "     node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+      );
+      console.error('  3. Set SESSION_SECRET in your .env file');
+      console.error('  4. Restart the server');
+      console.error('\n⚠️  PRODUCTION SECURITY REMINDER:');
+      console.error('  - Rotate SESSION_SECRET regularly (every 90-180 days)');
+      console.error('  - Use different secrets for dev/staging/production');
+      console.error('  - Never commit secrets to version control');
+      console.error(
+        '  - Store production secrets in secure vaults (AWS Secrets Manager, HashiCorp Vault, etc.)'
+      );
+      console.error('='.repeat(60) + '\n');
     }
+
+    process.exit(1);
+  }
 }
 
 // Initialize Express app
@@ -81,30 +90,34 @@ app.set('trust proxy', 1);
 // =====================================================
 
 // Helmet for security headers
-app.use(helmet({
+app.use(
+  helmet({
     contentSecurityPolicy: {
-        directives: {
-            defaultSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-            fontSrc: ["'self'", "https://fonts.gstatic.com"],
-            imgSrc: ["'self'", "data:", "blob:"],
-            scriptSrc: ["'self'"],
-        },
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        scriptSrc: ["'self'"],
+      },
     },
     hsts: {
-        maxAge: 31536000, // 1 year
-        includeSubDomains: true,
-        preload: true
-    }
-}));
+      maxAge: 31536000, // 1 year
+      includeSubDomains: true,
+      preload: true,
+    },
+  })
+);
 
 // CORS configuration (dynamic for development)
-app.use(cors({
+app.use(
+  cors({
     origin: process.env.NODE_ENV === 'development' ? true : process.env.FRONTEND_URL,
     credentials: true, // Allow cookies
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
 
 // Compression (Gzip)
 app.use(compression());
@@ -117,36 +130,56 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // SESSION MANAGEMENT
 // =====================================================
 
-app.use(session({
+// Log a security warning if not in production
+if (process.env.NODE_ENV !== 'production') {
+  console.warn('\n' + '!'.repeat(60));
+  console.warn(
+    '⚠️  SECURITY WARNING: RUNNING IN ' +
+      (process.env.NODE_ENV || 'DEVELOPMENT').toUpperCase() +
+      ' MODE'
+  );
+  console.warn('   - Session cookies will NOT be marked as "Secure" (HTTP allowed)');
+  console.warn('   - Detailed error messages may be leaked to clients');
+  console.warn('   - For production, always set NODE_ENV=production');
+  console.warn('!'.repeat(60) + '\n');
+}
+
+app.use(
+  session({
     store: new pgSession({
-        pool: pool,
-        tableName: 'session', // Will be created automatically
-        createTableIfMissing: true
+      pool: pool,
+      tableName: 'session', // Will be created automatically
+      createTableIfMissing: true,
     }),
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: process.env.NODE_ENV === 'production', // HTTPS only in production
-        httpOnly: true, // Prevent XSS
-        maxAge: parseInt(process.env.SESSION_TIMEOUT || 900000), // 15 minutes default
-        sameSite: 'strict' // CSRF protection
+      secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+      httpOnly: true, // Prevent XSS (Essential)
+      maxAge: parseInt(process.env.SESSION_TIMEOUT || 900000), // 15 minutes default
+      sameSite: 'strict', // CSRF protection (Essential)
+      path: '/',
     },
     name: 'sessionId', // Custom name (hide default 'connect.sid')
-    rolling: true // Reset expiry on each request
-}));
+    rolling: true, // Reset expiry on each request
+  })
+);
 
 // =====================================================
 // STATIC FILES (Uploads)
 // =====================================================
 
 // Serve uploads directory (with caching, no directory listing)
-app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, 'uploads'), {
     dotfiles: 'deny', // Deny access to dotfiles
     index: false, // Disable directory listing
     maxAge: '1d', // Cache for 1 day
-    etag: true
-}));
+    etag: true,
+  })
+);
 
 // =====================================================
 // API ROUTES
@@ -171,24 +204,24 @@ app.use('/api/utils', utilRoutes); // Utility routes (initials generator)
 
 // Server time endpoint (for frontend clock synchronization)
 app.get('/api/server-time', (req, res) => {
-    const { getISTTime, formatISTForDB } = require('./utils/timeUtils');
-    const istTime = getISTTime();
+  const { getISTTime, formatISTForDB } = require('./utils/timeUtils');
+  const istTime = getISTTime();
 
-    res.json({
-        time: formatISTForDB(istTime),
-        timezone: 'Asia/Kolkata',
-        offset: '+05:30',
-        timestamp: istTime.getTime()
-    });
+  res.json({
+    time: formatISTForDB(istTime),
+    timezone: 'Asia/Kolkata',
+    offset: '+05:30',
+    timestamp: istTime.getTime(),
+  });
 });
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'OK',
-        timestamp: new Date().toISOString(),
-        environment: process.env.NODE_ENV || 'development'
-    });
+  res.json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development',
+  });
 });
 
 // =====================================================
@@ -207,39 +240,39 @@ app.use(productionErrorHandler);
 
 // Suppress console.log in production (security best practice)
 if (process.env.NODE_ENV === 'production') {
-    console.log = () => { };
-    console.info = () => { };
+  console.log = () => {};
+  console.info = () => {};
 }
 
 app.listen(PORT, () => {
-    if (process.env.NODE_ENV !== 'production') {
-        console.log('\n' + '='.repeat(50));
-        console.log('🎓 MODEL RESIDENTIAL POLYTECHNIC COLLEGE');
-        console.log('   Secure Voting System');
-        console.log('='.repeat(50));
-        console.log(`\n🚀 Server running on port ${PORT}`);
-        console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-        console.log(`🌍 Timezone: ${process.env.TZ} (IST UTC+5:30)`);
-        console.log(`🕒 Server time: ${logISTTime()}`);
-        console.log(`🔐 Admin route: /api/${process.env.ADMIN_ROUTE}`);
-        console.log(`🗳️  Voter route: /api/voter`);
-        console.log(`🔧 Setup route: /api/setup`);
-        console.log('\n' + '='.repeat(50) + '\n');
-    } else {
-        // Minimal production logging
-        console.error(`Server started on port ${PORT} [IST]`);
-    }
+  if (process.env.NODE_ENV !== 'production') {
+    console.log('\n' + '='.repeat(50));
+    console.log('🎓 MODEL RESIDENTIAL POLYTECHNIC COLLEGE');
+    console.log('   Secure Voting System');
+    console.log('='.repeat(50));
+    console.log(`\n🚀 Server running on port ${PORT}`);
+    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🌍 Timezone: ${process.env.TZ} (IST UTC+5:30)`);
+    console.log(`🕒 Server time: ${logISTTime()}`);
+    console.log(`🔐 Admin route: /api/${process.env.ADMIN_ROUTE}`);
+    console.log(`🗳️  Voter route: /api/voter`);
+    console.log(`🔧 Setup route: /api/setup`);
+    console.log('\n' + '='.repeat(50) + '\n');
+  } else {
+    // Minimal production logging
+    console.error(`Server started on port ${PORT} [IST]`);
+  }
 });
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
-    console.error('SIGTERM signal received: closing HTTP server');
-    process.exit(0);
+  console.error('SIGTERM signal received: closing HTTP server');
+  process.exit(0);
 });
 
 process.on('SIGINT', () => {
-    console.error('SIGINT signal received: closing HTTP server');
-    process.exit(0);
+  console.error('SIGINT signal received: closing HTTP server');
+  process.exit(0);
 });
 
 module.exports = app;

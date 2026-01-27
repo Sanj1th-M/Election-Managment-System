@@ -56,10 +56,11 @@ router.post(
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    // Set session
+    // Set session with login timestamp for invalidation logic
     req.session.voter = {
       registration_number: voter.registration_number,
       status: voter.status,
+      login_timestamp: new Date().toISOString(),
     };
 
     res.json({
@@ -112,11 +113,9 @@ router.put(
     // Input Validation (Allow letters, spaces, dots; 3-50 chars)
     const nameRegex = /^[a-zA-Z\s.]{3,50}$/;
     if (!nameRegex.test(name.trim())) {
-      return res
-        .status(400)
-        .json({
-          error: 'Name must be 3-50 characters and contain only letters, spaces, and dots.',
-        });
+      return res.status(400).json({
+        error: 'Name must be 3-50 characters and contain only letters, spaces, and dots.',
+      });
     }
 
     // 1. Fetch current voter hash
@@ -198,11 +197,11 @@ router.post(
     // 4. Hash new password
     const newHash = await bcrypt.hash(newPassword, 12);
 
-    // 5. Update password in database
-    await pool.query('UPDATE Voters SET password_hash = $1 WHERE registration_number = $2', [
-      newHash,
-      registration_number,
-    ]);
+    // 5. Update password AND last_password_change in database
+    await pool.query(
+      'UPDATE Voters SET password_hash = $1, last_password_change = CURRENT_TIMESTAMP WHERE registration_number = $2',
+      [newHash, registration_number]
+    );
 
     // 6. Kill other sessions (by regenerating current session or destroying it?)
     // Requirement says "invalidate all other active sessions".
