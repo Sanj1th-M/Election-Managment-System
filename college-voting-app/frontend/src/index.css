@@ -55,7 +55,11 @@
     font-family: 'Iceland', sans-serif !important;
     font-weight: 400 !important;
     font-style: normal !important;
+<<<<<<< HEAD
     font-size: 1.125rem;
+=======
+    font-size: 1.25rem !important;
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
   }
 
   h1,
