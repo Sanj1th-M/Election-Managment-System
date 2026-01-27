@@ -244,7 +244,11 @@ const VoterProfileModal = ({ isOpen, onClose }) => {
                       ].map((rule, idx) => (
                         <div
                           key={idx}
+<<<<<<< HEAD
                           className="flex items-center gap-2 text-xs uppercase tracking-wider font-bold"
+=======
+                          className="flex items-center gap-2 text-[10px] uppercase tracking-wider font-bold"
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                         >
                           <div
                             className={`w-1.5 h-1.5 rounded-full ${rule.regex.test(formData.newPassword) ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]'}`}
@@ -324,7 +328,11 @@ const VoterProfileModal = ({ isOpen, onClose }) => {
                   </div>
                   {formData.confirmNewPassword && (
                     <div
+<<<<<<< HEAD
                       className={`mt-2 text-xs uppercase tracking-wider font-bold flex items-center gap-2 ${formData.newPassword === formData.confirmNewPassword ? 'text-green-500' : 'text-red-500'}`}
+=======
+                      className={`mt-2 text-[10px] uppercase tracking-wider font-bold flex items-center gap-2 ${formData.newPassword === formData.confirmNewPassword ? 'text-green-500' : 'text-red-500'}`}
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                     >
                       <div
                         className={`w-1.5 h-1.5 rounded-full ${formData.newPassword === formData.confirmNewPassword ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]'}`}

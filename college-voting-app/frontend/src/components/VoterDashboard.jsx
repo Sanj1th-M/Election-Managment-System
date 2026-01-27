@@ -395,7 +395,11 @@ const VoterDashboard = () => {
             </div>
             <div>
               <h1 className="font-bold text-sm leading-none uppercase tracking-tight">MRPC</h1>
+<<<<<<< HEAD
               <p className="text-xs text-zinc-600 font-bold uppercase tracking-widest mt-1">
+=======
+              <p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest mt-1">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                 Election Node
               </p>
             </div>
@@ -406,7 +410,11 @@ const VoterDashboard = () => {
               <button
                 key={tab}
                 onClick={() => setCurrentTab(tab)}
+<<<<<<< HEAD
                 className={`text-xs font-bold uppercase tracking-widest transition-all font-audiowide ${
+=======
+                className={`text-[10px] font-black uppercase tracking-widest transition-all font-audiowide ${
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                   currentTab === tab ? 'text-white' : 'text-zinc-600 hover:text-zinc-400'
                 }`}
               >
@@ -441,11 +449,19 @@ const VoterDashboard = () => {
                 <div className="flex items-center gap-4 bg-zinc-900/50 border border-white/5 p-4 rounded-3xl backdrop-blur-md">
                   <Timer className="text-blue-500" size={24} />
                   <div className="text-right">
+<<<<<<< HEAD
                     <p className="text-xs text-zinc-600 font-black uppercase tracking-widest">
                       Time Remaining (IST)
                     </p>
                     <p className="font-mono text-xl font-bold">{timeRemaining}</p>
                     <p className="text-[10px] text-zinc-700 font-bold uppercase tracking-widest mt-1">
+=======
+                    <p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest">
+                      Time Remaining (IST)
+                    </p>
+                    <p className="font-mono text-xl font-bold">{timeRemaining}</p>
+                    <p className="text-[9px] text-zinc-700 font-bold uppercase tracking-widest mt-1">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                       UTC+5:30
                     </p>
                   </div>
@@ -502,18 +518,30 @@ const VoterDashboard = () => {
                     <div className="flex flex-col items-center gap-3">
                       <div className="flex items-center gap-3 bg-zinc-900/80 px-10 py-5 rounded-[28px] border border-emerald-500/20">
                         <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+<<<<<<< HEAD
                         <span className="text-emerald-400 font-black text-sm uppercase tracking-widest">
                           Vote Confirmed
                         </span>
                       </div>
                       <p className="text-xs text-zinc-600 font-bold uppercase tracking-widest">
+=======
+                        <span className="text-emerald-400 font-black text-xs uppercase tracking-widest">
+                          Vote Confirmed
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                         Participation Logged
                       </p>
                     </div>
                   ) : (
                     <button
                       onClick={() => setCurrentTab('candidates')}
+<<<<<<< HEAD
                       className="group bg-white text-black px-12 py-5 rounded-[24px] font-black uppercase text-sm tracking-[0.2em] hover:bg-zinc-200 transition-all flex items-center gap-4 active:scale-95 shadow-2xl shadow-white/5"
+=======
+                      className="group bg-white text-black px-12 py-5 rounded-[24px] font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all flex items-center gap-4 active:scale-95 shadow-2xl shadow-white/5"
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                     >
                       Open Ballot
                       <ChevronRight
@@ -531,7 +559,11 @@ const VoterDashboard = () => {
               <div className="bg-zinc-900/40 border border-white/5 p-8 rounded-[32px] group hover:border-white/10 transition-all">
                 <div className="flex items-center gap-3 mb-6">
                   <BookOpen size={20} className="text-zinc-600" />
+<<<<<<< HEAD
                   <h4 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-500">
+=======
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                     Voting Protocols
                   </h4>
                 </div>
@@ -550,7 +582,11 @@ const VoterDashboard = () => {
               <div className="bg-zinc-900/40 border border-white/5 p-8 rounded-[32px] group hover:border-white/10 transition-all">
                 <div className="flex items-center gap-3 mb-6">
                   <Bell size={20} className="text-zinc-600" />
+<<<<<<< HEAD
                   <h4 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-500">
+=======
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                     Live Logs
                   </h4>
                 </div>
@@ -559,7 +595,11 @@ const VoterDashboard = () => {
                     notifications.map(n => (
                       <div
                         key={n.id}
+<<<<<<< HEAD
                         className="flex justify-between items-center text-xs font-bold uppercase tracking-tight"
+=======
+                        className="flex justify-between items-center text-[11px] font-bold uppercase tracking-tight"
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                       >
                         <span
                           className={
@@ -619,7 +659,11 @@ const VoterDashboard = () => {
                         }}
                       />
                     </div>
+<<<<<<< HEAD
                     <span className="text-xs font-black uppercase tracking-[0.3em] text-blue-500 mb-2">
+=======
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-2">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                       {candidate.position}
                     </span>
                     <h4 className="text-xl font-black tracking-tight mb-2 uppercase">
@@ -635,7 +679,11 @@ const VoterDashboard = () => {
                     <button
                       onClick={() => handleCastVote(candidate)}
                       disabled={status.hasVoted || votingInProgress}
+<<<<<<< HEAD
                       className={`w-full py-5 rounded-[24px] font-black uppercase text-sm tracking-widest transition-all ${
+=======
+                      className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                         status.hasVoted
                           ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/10'
                           : 'bg-zinc-100 text-black hover:bg-white active:scale-95 shadow-2xl shadow-white/5'
@@ -679,7 +727,11 @@ const VoterDashboard = () => {
               <div className="bg-zinc-900/40 border border-white/5 p-10 rounded-[40px] space-y-8">
                 <div className="space-y-4">
                   <div className="flex justify-between items-end">
+<<<<<<< HEAD
                     <p className="text-xs font-black uppercase tracking-[0.2em] text-zinc-500">
+=======
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                       Total Voter Engagement
                     </p>
                     <p className="text-3xl font-mono font-bold">{liveMetrics.engagementPercent}%</p>
@@ -694,7 +746,11 @@ const VoterDashboard = () => {
 
                 <div className="pt-8 border-t border-white/5 grid grid-cols-2 gap-4">
                   <div className="bg-zinc-950/50 p-6 rounded-3xl border border-white/5">
+<<<<<<< HEAD
                     <p className="text-xs font-black uppercase tracking-widest text-zinc-600 mb-1">
+=======
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-600 mb-1">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                       Total Votes
                     </p>
                     <p className="text-xl font-bold">
@@ -702,7 +758,11 @@ const VoterDashboard = () => {
                     </p>
                   </div>
                   <div className="bg-zinc-950/50 p-6 rounded-3xl border border-white/5">
+<<<<<<< HEAD
                     <p className="text-xs font-black uppercase tracking-widest text-zinc-600 mb-1">
+=======
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-600 mb-1">
+>>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
                       Status
                     </p>
                     <p className="text-xl font-bold text-emerald-500 flex items-center gap-2">
