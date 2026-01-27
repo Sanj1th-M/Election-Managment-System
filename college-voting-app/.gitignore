@@ -104,3 +104,7 @@ Thumbs.db
 *~
 sessions/
 *.session
+
+# Local Maintenance Scripts
+remove-from-history.ps1
+scripts/local-*
