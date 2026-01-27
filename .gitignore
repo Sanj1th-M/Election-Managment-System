@@ -71,6 +71,27 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # =====================================================
+# Development Artifacts
+# =====================================================
+*.json
+!package.json
+!package-lock.json
+!.eslintrc.json
+!.prettierrc.json
+*.md
+!README.md
+!SECURITY.md
+!CONTRIBUTING.md
+*.txt
+*.ps1
+*.log*
+lint-*.json
+scan-output.txt
+SECURITY_REPORT_*.md
+restart-servers.ps1
+remove-from-history.ps1
+
+# =====================================================
 # Production Specific
 # =====================================================
 .env.production.local
