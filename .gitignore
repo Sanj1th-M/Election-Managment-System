@@ -11,6 +11,28 @@ backend/.env.production
 frontend/.env
 frontend/.env.local
 frontend/.env.production
+# =====================================================
+# Security - Keys & Certs
+# =====================================================
+*.pem
+*.key
+*.crt
+*.p12
+*.cer
+*.pfx
+*.jks
+*.keystore
+
+# =====================================================
+# Databases & Backups
+# =====================================================
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.bak
+*.dump
+!migrations/*.sql
 
 # =====================================================
 # Dependencies
