@@ -1,4 +1,4 @@
-/**
+﻿/**
  * =====================================================
  * MODEL RESIDENTIAL POLYTECHNIC COLLEGE
  * Student Login & Dashboard Page (Route: /)
@@ -185,11 +185,8 @@ const Login = () => {
                 disabled={loading}
                 autoComplete="off"
               />
-<<<<<<< HEAD
-              <p className="text-zinc-500 mt-1 text-sm">
-=======
-              <p className="text-zinc-500 mt-1" style={{ fontSize: '0.75rem' }}>
->>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
+<p className="text-zinc-500 mt-1" style={{ fontSize: '0.75rem' }}>
+
                 {formData.registration_number.length}/10 digits
               </p>
             </div>
