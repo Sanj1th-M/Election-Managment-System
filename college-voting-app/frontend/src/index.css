@@ -55,11 +55,7 @@
     font-family: 'Iceland', sans-serif !important;
     font-weight: 400 !important;
     font-style: normal !important;
-<<<<<<< HEAD
-    font-size: 1.125rem;
-=======
     font-size: 1.25rem !important;
->>>>>>> 5f20658229e89145ee5da819fa5bb5221188390f
   }
 
   h1,
@@ -79,6 +75,7 @@
    ===================================================== */
 
 @layer components {
+
   /* Glass Card - Primary container */
   .glass-card {
     @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl shadow-zinc-500/10;
@@ -167,6 +164,7 @@
    ===================================================== */
 
 @layer utilities {
+
   /* Text Gradient */
   .text-gradient {
     @apply bg-gradient-to-r from-zinc-50 to-zinc-300 bg-clip-text text-transparent;
@@ -226,6 +224,7 @@
    ===================================================== */
 
 @media (max-width: 768px) {
+
   .btn-primary,
   .btn-secondary,
   .glass-input {
