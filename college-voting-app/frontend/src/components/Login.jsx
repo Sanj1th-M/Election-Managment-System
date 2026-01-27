@@ -185,7 +185,7 @@ const Login = () => {
                 disabled={loading}
                 autoComplete="off"
               />
-              <p className="text-zinc-500 mt-1" style={{ fontSize: '0.75rem' }}>
+              <p className="text-zinc-500 mt-1 text-sm">
                 {formData.registration_number.length}/10 digits
               </p>
             </div>
