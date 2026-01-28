@@ -15,6 +15,9 @@ frontend/.env.production
 *.env.*
 !.env.example
 
+# Ignored Scripts (Security)
+backend/test_db_passwords.js
+
 # =====================================================
 # Security - Keys & Certs
 # =====================================================
