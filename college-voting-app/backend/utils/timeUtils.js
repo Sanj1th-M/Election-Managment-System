@@ -4,7 +4,7 @@
  * =====================================================
  * Ensures all election times use Indian Standard Time
  * (UTC+5:30) regardless of server system clock.
- * 
+ *
  * Security Benefits:
  * - Prevents timezone manipulation attacks
  * - Ensures consistent election timing
@@ -17,33 +17,33 @@
  * @returns {Date} Current date/time in IST
  */
 function getISTTime() {
-    // Get current UTC time
-    const now = new Date();
+  // Get current UTC time
+  const now = new Date();
 
-    // Convert to IST (UTC+5:30)
-    // Note: We use toLocaleString with 'Asia/Kolkata' timezone
-    // then parse it back to ensure consistent IST handling
-    const istString = now.toLocaleString('en-US', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    });
+  // Convert to IST (UTC+5:30)
+  // Note: We use toLocaleString with 'Asia/Kolkata' timezone
+  // then parse it back to ensure consistent IST handling
+  const istString = now.toLocaleString('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
 
-    // Parse the IST string back to a Date object
-    // Format: "MM/DD/YYYY, HH:mm:ss"
-    const [datePart, timePart] = istString.split(', ');
-    const [month, day, year] = datePart.split('/');
-    const [hour, minute, second] = timePart.split(':');
+  // Parse the IST string back to a Date object
+  // Format: "MM/DD/YYYY, HH:mm:ss"
+  const [datePart, timePart] = istString.split(', ');
+  const [month, day, year] = datePart.split('/');
+  const [hour, minute, second] = timePart.split(':');
 
-    // Create date in local timezone but representing IST time
-    const istDate = new Date(year, month - 1, day, hour, minute, second);
+  // Create date in local timezone but representing IST time
+  const istDate = new Date(year, month - 1, day, hour, minute, second);
 
-    return istDate;
+  return istDate;
 }
 
 /**
@@ -52,25 +52,25 @@ function getISTTime() {
  * @returns {Date} Date in IST timezone
  */
 function toIST(date) {
-    const inputDate = new Date(date);
+  const inputDate = new Date(date);
 
-    // Get the time in IST
-    const istString = inputDate.toLocaleString('en-US', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    });
+  // Get the time in IST
+  const istString = inputDate.toLocaleString('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
 
-    const [datePart, timePart] = istString.split(', ');
-    const [month, day, year] = datePart.split('/');
-    const [hour, minute, second] = timePart.split(':');
+  const [datePart, timePart] = istString.split(', ');
+  const [month, day, year] = datePart.split('/');
+  const [hour, minute, second] = timePart.split(':');
 
-    return new Date(year, month - 1, day, hour, minute, second);
+  return new Date(year, month - 1, day, hour, minute, second);
 }
 
 /**
@@ -80,17 +80,17 @@ function toIST(date) {
  * @returns {string} ISO 8601 formatted string
  */
 function formatISTForDB(date) {
-    const istDate = toIST(date);
+  const istDate = toIST(date);
 
-    // Format as ISO 8601 with IST offset (+05:30)
-    const year = istDate.getFullYear();
-    const month = String(istDate.getMonth() + 1).padStart(2, '0');
-    const day = String(istDate.getDate()).padStart(2, '0');
-    const hour = String(istDate.getHours()).padStart(2, '0');
-    const minute = String(istDate.getMinutes()).padStart(2, '0');
-    const second = String(istDate.getSeconds()).padStart(2, '0');
+  // Format as ISO 8601 with IST offset (+05:30)
+  const year = istDate.getFullYear();
+  const month = String(istDate.getMonth() + 1).padStart(2, '0');
+  const day = String(istDate.getDate()).padStart(2, '0');
+  const hour = String(istDate.getHours()).padStart(2, '0');
+  const minute = String(istDate.getMinutes()).padStart(2, '0');
+  const second = String(istDate.getSeconds()).padStart(2, '0');
 
-    return `${year}-${month}-${day}T${hour}:${minute}:${second}+05:30`;
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}+05:30`;
 }
 
 /**
@@ -99,10 +99,10 @@ function formatISTForDB(date) {
  * @returns {boolean} True if deadline has passed in IST
  */
 function isPastDeadlineIST(deadline) {
-    const now = getISTTime();
-    const deadlineIST = toIST(deadline);
+  const now = getISTTime();
+  const deadlineIST = toIST(deadline);
 
-    return now > deadlineIST;
+  return now > deadlineIST;
 }
 
 /**
@@ -111,27 +111,29 @@ function isPastDeadlineIST(deadline) {
  * @returns {number} Milliseconds remaining (negative if past deadline)
  */
 function getTimeRemainingIST(deadline) {
-    const now = getISTTime();
-    const deadlineIST = toIST(deadline);
+  const now = getISTTime();
+  const deadlineIST = toIST(deadline);
 
-    return deadlineIST - now;
+  return deadlineIST - now;
 }
 
 /**
  * Log current IST time for debugging
  */
 function logISTTime() {
-    const istTime = getISTTime();
-    const formatted = formatISTForDB(istTime);
+  const istTime = getISTTime();
+  const formatted = formatISTForDB(istTime);
+  if (process.env.NODE_ENV === 'development') {
     console.log(`[IST TIME] ${formatted}`);
-    return formatted;
+  }
+  return formatted;
 }
 
 module.exports = {
-    getISTTime,
-    toIST,
-    formatISTForDB,
-    isPastDeadlineIST,
-    getTimeRemainingIST,
-    logISTTime
+  getISTTime,
+  toIST,
+  formatISTForDB,
+  isPastDeadlineIST,
+  getTimeRemainingIST,
+  logISTTime,
 };
