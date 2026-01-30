@@ -86,7 +86,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
             className="modal-content max-w-lg"
           >
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gradient">Admin Profile</h2>
+              <h2 className="text-2xl font-bold text-gradient">Password Reset</h2>
               <button
                 onClick={onClose}
                 className="text-zinc-400 hover:text-white transition-colors"

@@ -154,7 +154,7 @@ const Login = () => {
           transition={{ delay: 0.4 }}
           className="glass-card p-8"
         >
-          <h2 className="text-2xl font-bold mb-6 font-audiowide">Student Login</h2>
+          <h2 className="text-2xl font-bold mb-6 font-foldit">Student Login</h2>
 
           {error && (
             <motion.div
@@ -185,8 +185,7 @@ const Login = () => {
                 disabled={loading}
                 autoComplete="off"
               />
-<p className="text-zinc-500 mt-1" style={{ fontSize: '0.75rem' }}>
-
+              <p className="text-zinc-500 mt-1" style={{ fontSize: '0.75rem' }}>
                 {formData.registration_number.length}/10 digits
               </p>
             </div>
