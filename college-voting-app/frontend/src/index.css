@@ -7,6 +7,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Iceland&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Foldit:wght@100..900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -75,7 +76,6 @@
    ===================================================== */
 
 @layer components {
-
   /* Glass Card - Primary container */
   .glass-card {
     @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl shadow-zinc-500/10;
@@ -164,7 +164,6 @@
    ===================================================== */
 
 @layer utilities {
-
   /* Text Gradient */
   .text-gradient {
     @apply bg-gradient-to-r from-zinc-50 to-zinc-300 bg-clip-text text-transparent;
@@ -197,6 +196,12 @@
     font-weight: 400 !important;
     font-style: normal !important;
   }
+
+  .font-foldit {
+    font-family: 'Foldit', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+  }
 }
 
 /* =====================================================
@@ -224,7 +229,6 @@
    ===================================================== */
 
 @media (max-width: 768px) {
-
   .btn-primary,
   .btn-secondary,
   .glass-input {
