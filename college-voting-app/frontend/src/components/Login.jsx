@@ -154,7 +154,12 @@ const Login = () => {
           transition={{ delay: 0.4 }}
           className="glass-card p-8"
         >
-          <h2 className="text-2xl font-bold mb-6 font-foldit">Student Login</h2>
+          <h2
+            className="text-2xl font-bold mb-6 font-audiowide"
+            style={{ fontFamily: "'Audiowide', sans-serif" }}
+          >
+            Student Login
+          </h2>
 
           {error && (
             <motion.div
