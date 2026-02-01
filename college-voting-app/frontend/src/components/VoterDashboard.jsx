@@ -395,8 +395,7 @@ const VoterDashboard = () => {
             </div>
             <div>
               <h1 className="font-bold text-sm leading-none uppercase tracking-tight">MRPC</h1>
-<p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest mt-1">
-
+              <p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest mt-1">
                 Election Node
               </p>
             </div>
@@ -407,8 +406,7 @@ const VoterDashboard = () => {
               <button
                 key={tab}
                 onClick={() => setCurrentTab(tab)}
-className={`text-[10px] font-black uppercase tracking-widest transition-all font-audiowide ${
-
+                className={`text-[10px] font-black uppercase tracking-widest transition-all font-audiowide ${
                   currentTab === tab ? 'text-white' : 'text-zinc-600 hover:text-zinc-400'
                 }`}
               >
@@ -443,12 +441,11 @@ className={`text-[10px] font-black uppercase tracking-widest transition-all font
                 <div className="flex items-center gap-4 bg-zinc-900/50 border border-white/5 p-4 rounded-3xl backdrop-blur-md">
                   <Timer className="text-blue-500" size={24} />
                   <div className="text-right">
-<p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest">
+                    <p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest">
                       Time Remaining (IST)
                     </p>
                     <p className="font-mono text-xl font-bold">{timeRemaining}</p>
                     <p className="text-[9px] text-zinc-700 font-bold uppercase tracking-widest mt-1">
-
                       UTC+5:30
                     </p>
                   </div>
@@ -505,20 +502,18 @@ className={`text-[10px] font-black uppercase tracking-widest transition-all font
                     <div className="flex flex-col items-center gap-3">
                       <div className="flex items-center gap-3 bg-zinc-900/80 px-10 py-5 rounded-[28px] border border-emerald-500/20">
                         <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
-<span className="text-emerald-400 font-black text-xs uppercase tracking-widest">
+                        <span className="text-emerald-400 font-black text-xs uppercase tracking-widest">
                           Vote Confirmed
                         </span>
                       </div>
                       <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">
-
                         Participation Logged
                       </p>
                     </div>
                   ) : (
                     <button
                       onClick={() => setCurrentTab('candidates')}
-className="group bg-white text-black px-12 py-5 rounded-[24px] font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all flex items-center gap-4 active:scale-95 shadow-2xl shadow-white/5"
-
+                      className="group bg-white text-black px-12 py-5 rounded-[24px] font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all flex items-center gap-4 active:scale-95 shadow-2xl shadow-white/5"
                     >
                       Open Ballot
                       <ChevronRight
@@ -536,8 +531,7 @@ className="group bg-white text-black px-12 py-5 rounded-[24px] font-black upperc
               <div className="bg-zinc-900/40 border border-white/5 p-8 rounded-[32px] group hover:border-white/10 transition-all">
                 <div className="flex items-center gap-3 mb-6">
                   <BookOpen size={20} className="text-zinc-600" />
-<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
-
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
                     Voting Protocols
                   </h4>
                 </div>
@@ -556,8 +550,7 @@ className="group bg-white text-black px-12 py-5 rounded-[24px] font-black upperc
               <div className="bg-zinc-900/40 border border-white/5 p-8 rounded-[32px] group hover:border-white/10 transition-all">
                 <div className="flex items-center gap-3 mb-6">
                   <Bell size={20} className="text-zinc-600" />
-<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
-
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
                     Live Logs
                   </h4>
                 </div>
@@ -566,8 +559,7 @@ className="group bg-white text-black px-12 py-5 rounded-[24px] font-black upperc
                     notifications.map(n => (
                       <div
                         key={n.id}
-className="flex justify-between items-center text-[11px] font-bold uppercase tracking-tight"
-
+                        className="flex justify-between items-center text-[11px] font-bold uppercase tracking-tight"
                       >
                         <span
                           className={
@@ -613,7 +605,8 @@ className="flex justify-between items-center text-[11px] font-bold uppercase tra
                       <img
                         src={
                           candidate.photo_url
-                            ? candidate.photo_url.startsWith('/uploads/')
+                            ? candidate.photo_url.startsWith('data:') ||
+                              candidate.photo_url.startsWith('/uploads/')
                               ? candidate.photo_url
                               : `/uploads/${encodeURIComponent(candidate.photo_url)}`
                             : `/api/utils/initials/${encodeURIComponent(candidate.name)}`
@@ -627,8 +620,7 @@ className="flex justify-between items-center text-[11px] font-bold uppercase tra
                         }}
                       />
                     </div>
-<span className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-2">
-
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-2">
                       {candidate.position}
                     </span>
                     <h4 className="text-xl font-black tracking-tight mb-2 uppercase">
@@ -644,8 +636,7 @@ className="flex justify-between items-center text-[11px] font-bold uppercase tra
                     <button
                       onClick={() => handleCastVote(candidate)}
                       disabled={status.hasVoted || votingInProgress}
-className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${
-
+                      className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${
                         status.hasVoted
                           ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/10'
                           : 'bg-zinc-100 text-black hover:bg-white active:scale-95 shadow-2xl shadow-white/5'
@@ -689,8 +680,7 @@ className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking
               <div className="bg-zinc-900/40 border border-white/5 p-10 rounded-[40px] space-y-8">
                 <div className="space-y-4">
                   <div className="flex justify-between items-end">
-<p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
-
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
                       Total Voter Engagement
                     </p>
                     <p className="text-3xl font-mono font-bold">{liveMetrics.engagementPercent}%</p>
@@ -705,8 +695,7 @@ className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking
 
                 <div className="pt-8 border-t border-white/5 grid grid-cols-2 gap-4">
                   <div className="bg-zinc-950/50 p-6 rounded-3xl border border-white/5">
-<p className="text-[10px] font-black uppercase tracking-widest text-zinc-600 mb-1">
-
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-600 mb-1">
                       Total Votes
                     </p>
                     <p className="text-xl font-bold">
@@ -714,8 +703,7 @@ className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking
                     </p>
                   </div>
                   <div className="bg-zinc-950/50 p-6 rounded-3xl border border-white/5">
-<p className="text-[10px] font-black uppercase tracking-widest text-zinc-600 mb-1">
-
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-600 mb-1">
                       Status
                     </p>
                     <p className="text-xl font-bold text-emerald-500 flex items-center gap-2">

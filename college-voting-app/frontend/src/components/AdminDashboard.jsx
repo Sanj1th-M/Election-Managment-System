@@ -142,7 +142,7 @@ const AdminDashboard = () => {
           </div>
 
           <div className="glass-card p-8">
-            <h2 className="text-2xl font-bold mb-6 font-audiowide">Admin Login</h2>
+            <h2 className="text-2xl font-bold mb-6 font-audiowide text-center">Admin Login</h2>
 
             {error && (
               <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-4">
@@ -398,7 +398,7 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       setFormData({ title: '', max_votes_allowed: 1, display_order: 0 });
       fetchPositions();
     } catch (err) {
-      showStatus('Error', 'Failed to create position', 'error');
+      showStatus('Error', err.response?.data?.error || 'Failed to create position', 'error');
     } finally {
       setLoading(false);
     }
@@ -434,11 +434,20 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                 type="number"
                 placeholder="Total Vacancies"
                 value={formData.max_votes_allowed}
-                onChange={e =>
-                  setFormData({ ...formData, max_votes_allowed: parseInt(e.target.value) })
-                }
+                onChange={e => {
+                  const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 2);
+                  setFormData({ ...formData, max_votes_allowed: val === '' ? '' : parseInt(val) });
+                }}
                 className="glass-input w-full"
                 min="1"
+                max="99"
+                autoComplete="off"
+                spellCheck="false"
+                onKeyDown={e => {
+                  if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
               />
             </div>
             <div>
@@ -447,10 +456,20 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                 type="number"
                 placeholder="Display Order"
                 value={formData.display_order}
-                onChange={e =>
-                  setFormData({ ...formData, display_order: parseInt(e.target.value) })
-                }
+                onChange={e => {
+                  const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 2);
+                  setFormData({ ...formData, display_order: val === '' ? '' : parseInt(val) });
+                }}
                 className="glass-input w-full"
+                min="0"
+                max="99"
+                autoComplete="off"
+                spellCheck="false"
+                onKeyDown={e => {
+                  if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
               />
             </div>
           </div>
@@ -574,7 +593,7 @@ const CandidatesTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       setFormData({ name: '', bio: '', position_id: '', election_id: '', photo: null });
       fetchData();
     } catch (err) {
-      showStatus('Error', 'Failed to create candidate', 'error');
+      showStatus('Error', err.response?.data?.error || 'Failed to create candidate', 'error');
     } finally {
       setLoading(false);
     }
@@ -888,7 +907,7 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       setFormData({ name: '', start_date: new Date(), end_date: new Date() });
       fetchElections();
     } catch (err) {
-      showStatus('Error', 'Failed to create election', 'error');
+      showStatus('Error', err.response?.data?.error || 'Failed to create election', 'error');
     } finally {
       setLoading(false);
     }
