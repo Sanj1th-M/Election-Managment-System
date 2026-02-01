@@ -593,71 +593,110 @@ const VoterDashboard = () => {
               </p>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {candidates.map(candidate => (
-                <div
-                  key={candidate.id}
-                  className="group relative bg-zinc-900/50 border border-white/5 rounded-[40px] p-8 overflow-hidden hover:border-white/10 transition-all"
-                >
-                  <div className="relative z-10 flex flex-col items-center text-center">
-                    <div className="w-24 h-24 bg-zinc-800 rounded-[32px] border border-white/5 p-1 mb-6 shadow-2xl overflow-hidden group-hover:scale-105 transition-transform duration-500">
-                      <img
-                        src={
-                          candidate.photo_url
-                            ? candidate.photo_url.startsWith('data:') ||
-                              candidate.photo_url.startsWith('/uploads/')
-                              ? candidate.photo_url
-                              : `/uploads/${encodeURIComponent(candidate.photo_url)}`
-                            : `/api/utils/initials/${encodeURIComponent(candidate.name)}`
-                        }
-                        alt={`${candidate.name} profile picture`}
-                        className="rounded-[30px] w-full h-full object-cover"
-                        onError={e => {
-                          // Fallback to initials if image fails to load
-                          e.target.onerror = null; // Prevent infinite loop
-                          e.target.src = `/api/utils/initials/${encodeURIComponent(candidate.name)}`;
-                        }}
-                      />
+            {(() => {
+              // Group candidates by position
+              const groupedCandidates = candidates.reduce((acc, candidate) => {
+                const position = candidate.position || 'Other';
+                if (!acc[position]) {
+                  acc[position] = [];
+                }
+                acc[position].push(candidate);
+                return acc;
+              }, {});
+
+              // Define position order (Chairman first, then Vice Chairman, then others)
+              const positionOrder = ['CHAIRMAN', 'VICE CHAIRMAN'];
+              const sortedPositions = Object.keys(groupedCandidates).sort((a, b) => {
+                const indexA = positionOrder.indexOf(a.toUpperCase());
+                const indexB = positionOrder.indexOf(b.toUpperCase());
+                if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+                if (indexA !== -1) return -1;
+                if (indexB !== -1) return 1;
+                return a.localeCompare(b);
+              });
+
+              return (
+                <>
+                  {sortedPositions.map(position => (
+                    <div key={position} className="mb-12">
+                      {/* Position Title */}
+                      <h3 className="text-center text-2xl font-black uppercase tracking-tight text-zinc-400 mb-8">
+                        {position}
+                      </h3>
+
+                      {/* Centered Grid for Candidates */}
+                      <div className="flex justify-center">
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-32 max-w-fit">
+                          {groupedCandidates[position].map(candidate => (
+                            <div
+                              key={candidate.id}
+                              className="group relative bg-zinc-900/50 border border-white/5 rounded-[40px] p-8 overflow-hidden hover:border-white/10 transition-all w-80"
+                            >
+                              <div className="relative z-10 flex flex-col items-center text-center">
+                                <div className="w-24 h-24 bg-zinc-800 rounded-[32px] border border-white/5 p-1 mb-6 shadow-2xl overflow-hidden group-hover:scale-105 transition-transform duration-500">
+                                  <img
+                                    src={
+                                      candidate.photo_url
+                                        ? candidate.photo_url.startsWith('data:') ||
+                                          candidate.photo_url.startsWith('/uploads/')
+                                          ? candidate.photo_url
+                                          : `/uploads/${encodeURIComponent(candidate.photo_url)}`
+                                        : `/api/utils/initials/${encodeURIComponent(candidate.name)}`
+                                    }
+                                    alt={`${candidate.name} profile picture`}
+                                    className="rounded-[30px] w-full h-full object-cover"
+                                    onError={e => {
+                                      // Fallback to initials if image fails to load
+                                      e.target.onerror = null; // Prevent infinite loop
+                                      e.target.src = `/api/utils/initials/${encodeURIComponent(candidate.name)}`;
+                                    }}
+                                  />
+                                </div>
+                                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-2">
+                                  {candidate.position}
+                                </span>
+                                <h4 className="text-xl font-black tracking-tight mb-2 uppercase">
+                                  {candidate.name}
+                                </h4>
+                                <p className="text-sm text-zinc-600 leading-relaxed mb-8 px-2 break-words">
+                                  &quot;
+                                  {candidate.description ||
+                                    'Committed to campus development and student welfare.'}
+                                  &quot;
+                                </p>
+
+                                <button
+                                  onClick={() => handleCastVote(candidate)}
+                                  disabled={status.hasVoted || votingInProgress}
+                                  className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${status.hasVoted
+                                    ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/10'
+                                    : 'bg-zinc-100 text-black hover:bg-white active:scale-95 shadow-2xl shadow-white/5'
+                                    } disabled:opacity-50`}
+                                >
+                                  {votingInProgress
+                                    ? 'TRANSMITTING...'
+                                    : status.hasVoted
+                                      ? 'BALLOT CONFIRMED'
+                                      : 'CAST VOTE'}
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-2">
-                      {candidate.position}
-                    </span>
-                    <h4 className="text-xl font-black tracking-tight mb-2 uppercase">
-                      {candidate.name}
-                    </h4>
-                    <p className="text-sm text-zinc-600 leading-relaxed mb-8 px-2 break-words">
-                      &quot;
-                      {candidate.description ||
-                        'Committed to campus development and student welfare.'}
-                      &quot;
-                    </p>
+                  ))}
 
-                    <button
-                      onClick={() => handleCastVote(candidate)}
-                      disabled={status.hasVoted || votingInProgress}
-                      className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${status.hasVoted
-                        ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/10'
-                        : 'bg-zinc-100 text-black hover:bg-white active:scale-95 shadow-2xl shadow-white/5'
-                        } disabled:opacity-50`}
-                    >
-                      {votingInProgress
-                        ? 'TRANSMITTING...'
-                        : status.hasVoted
-                          ? 'BALLOT CONFIRMED'
-                          : 'CAST VOTE'}
-                    </button>
-                  </div>
-                </div>
-              ))}
-
-              {candidates.length === 0 && (
-                <div className="col-span-full py-20 text-center opacity-30 italic font-medium">
-                  {timeRemaining === '00:00:00'
-                    ? 'ELECTION BALLOT ARE NOW CLOSED'
-                    : 'Fetching candidate registry from secure server...'}
-                </div>
-              )}
-            </div>
+                  {candidates.length === 0 && (
+                    <div className="col-span-full py-20 text-center opacity-30 italic font-medium">
+                      {timeRemaining === '00:00:00'
+                        ? 'ELECTION BALLOT ARE NOW CLOSED'
+                        : 'Fetching candidate registry from secure server...'}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         )}
 
@@ -794,148 +833,151 @@ const VoterDashboard = () => {
               </div>
             )}
           </div>
-        )}
+        )
+        }
 
         {/* VIEW: PROFILE */}
-        {currentTab === 'profile' && (
-          <div className="max-w-xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-zinc-900/50 border border-white/5 p-10 rounded-[48px] text-center overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[80px]"></div>
+        {
+          currentTab === 'profile' && (
+            <div className="max-w-xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="bg-zinc-900/50 border border-white/5 p-10 rounded-[48px] text-center overflow-hidden relative">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[80px]"></div>
 
-              <div className="w-28 h-28 bg-zinc-800 rounded-[36px] mx-auto mb-8 flex items-center justify-center border border-white/5 shadow-2xl relative">
-                <User size={42} className="text-zinc-600" />
-                <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-zinc-950 border border-white/10 rounded-xl flex items-center justify-center">
-                  <ShieldCheck size={16} className="text-blue-500" />
+                <div className="w-28 h-28 bg-zinc-800 rounded-[36px] mx-auto mb-8 flex items-center justify-center border border-white/5 shadow-2xl relative">
+                  <User size={42} className="text-zinc-600" />
+                  <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-zinc-950 border border-white/10 rounded-xl flex items-center justify-center">
+                    <ShieldCheck size={16} className="text-blue-500" />
+                  </div>
+                </div>
+
+                <div className="mb-1 flex items-center justify-center gap-3">
+                  {editingName ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <input
+                        type="text"
+                        value={newName}
+                        onChange={e => setNewName(e.target.value)}
+                        className="bg-zinc-950/50 border border-white/10 rounded-xl px-4 py-2 text-white font-black text-xl tracking-tight uppercase w-48 focus:outline-none focus:border-blue-500/50 text-center"
+                        autoFocus
+                        placeholder="USERNAME"
+                      />
+                      {/* Re-Auth Password Input */}
+                      <div className="relative w-48">
+                        <input
+                          type={showInlinePassword ? 'text' : 'password'}
+                          value={passwordForUpdate}
+                          onChange={e => setPasswordForUpdate(e.target.value)}
+                          className="bg-zinc-950/50 border border-white/10 rounded-xl pl-4 pr-10 py-2 text-white text-sm w-full focus:outline-none focus:border-blue-500/50 text-center"
+                          placeholder="PASSWORD"
+                          maxLength={100}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowInlinePassword(!showInlinePassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
+                        >
+                          {showInlinePassword ? (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                              />
+                            </svg>
+                          ) : (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                              />
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                              />
+                            </svg>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleUpdateName}
+                          className="p-2 bg-emerald-500/20 text-emerald-500 rounded-lg hover:bg-emerald-500/30"
+                        >
+                          <Save size={18} />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setEditingName(false);
+                            setPasswordForUpdate('');
+                          }}
+                          className="p-2 bg-red-500/20 text-red-500 rounded-lg hover:bg-red-500/30"
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <h3 className="text-3xl font-black tracking-tight uppercase">
+                        {status.name || 'ADITHYAN K'}
+                      </h3>
+                      <button
+                        onClick={() => setEditingName(true)}
+                        className="text-zinc-600 hover:text-white transition-colors"
+                      >
+                        <Edit2 size={16} />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <p className="text-zinc-600 font-bold text-xs uppercase tracking-widest mb-10">
+                  Register No : {status.registration_number || 'N/A'}
+                </p>
+
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setShowProfileModal(true)}
+                    className="w-full py-5 bg-zinc-800 border border-white/5 text-zinc-400 rounded-[28px] font-black text-[10px] tracking-[0.3em] hover:bg-zinc-700 hover:text-white transition-all flex items-center justify-center gap-3 active:scale-95"
+                  >
+                    <Lock size={16} />
+                    PASSWORD RESET
+                  </button>
+
+                  <button
+                    onClick={handleLogout}
+                    className="w-full py-5 bg-red-500/5 text-red-500/60 rounded-[28px] font-black text-[10px] tracking-[0.3em] hover:bg-red-500/10 hover:text-red-500 transition-all flex items-center justify-center gap-3 active:scale-95"
+                  >
+                    <LogOut size={16} />
+                    TERMINATE SESSION
+                  </button>
                 </div>
               </div>
-
-              <div className="mb-1 flex items-center justify-center gap-3">
-                {editingName ? (
-                  <div className="flex flex-col items-center gap-3">
-                    <input
-                      type="text"
-                      value={newName}
-                      onChange={e => setNewName(e.target.value)}
-                      className="bg-zinc-950/50 border border-white/10 rounded-xl px-4 py-2 text-white font-black text-xl tracking-tight uppercase w-48 focus:outline-none focus:border-blue-500/50 text-center"
-                      autoFocus
-                      placeholder="USERNAME"
-                    />
-                    {/* Re-Auth Password Input */}
-                    <div className="relative w-48">
-                      <input
-                        type={showInlinePassword ? 'text' : 'password'}
-                        value={passwordForUpdate}
-                        onChange={e => setPasswordForUpdate(e.target.value)}
-                        className="bg-zinc-950/50 border border-white/10 rounded-xl pl-4 pr-10 py-2 text-white text-sm w-full focus:outline-none focus:border-blue-500/50 text-center"
-                        placeholder="PASSWORD"
-                        maxLength={100}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowInlinePassword(!showInlinePassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
-                      >
-                        {showInlinePassword ? (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="flex gap-2">
-                      <button
-                        onClick={handleUpdateName}
-                        className="p-2 bg-emerald-500/20 text-emerald-500 rounded-lg hover:bg-emerald-500/30"
-                      >
-                        <Save size={18} />
-                      </button>
-                      <button
-                        onClick={() => {
-                          setEditingName(false);
-                          setPasswordForUpdate('');
-                        }}
-                        className="p-2 bg-red-500/20 text-red-500 rounded-lg hover:bg-red-500/30"
-                      >
-                        <X size={18} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <h3 className="text-3xl font-black tracking-tight uppercase">
-                      {status.name || 'ADITHYAN K'}
-                    </h3>
-                    <button
-                      onClick={() => setEditingName(true)}
-                      className="text-zinc-600 hover:text-white transition-colors"
-                    >
-                      <Edit2 size={16} />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <p className="text-zinc-600 font-bold text-xs uppercase tracking-widest mb-10">
-                Register No : {status.registration_number || 'N/A'}
-              </p>
-
-              <div className="space-y-4">
-                <button
-                  onClick={() => setShowProfileModal(true)}
-                  className="w-full py-5 bg-zinc-800 border border-white/5 text-zinc-400 rounded-[28px] font-black text-[10px] tracking-[0.3em] hover:bg-zinc-700 hover:text-white transition-all flex items-center justify-center gap-3 active:scale-95"
-                >
-                  <Lock size={16} />
-                  PASSWORD RESET
-                </button>
-
-                <button
-                  onClick={handleLogout}
-                  className="w-full py-5 bg-red-500/5 text-red-500/60 rounded-[28px] font-black text-[10px] tracking-[0.3em] hover:bg-red-500/10 hover:text-red-500 transition-all flex items-center justify-center gap-3 active:scale-95"
-                >
-                  <LogOut size={16} />
-                  TERMINATE SESSION
-                </button>
-              </div>
             </div>
-          </div>
-        )}
-      </main>
+          )
+        }
+      </main >
 
       {/* GLOBAL FOOTER */}
-      <footer className="mt-20 py-16 text-center border-t border-white/5">
+      < footer className="mt-20 py-16 text-center border-t border-white/5" >
         <div className="flex items-center justify-center gap-3 opacity-20 mb-3">
           <div className="w-5 h-5 bg-white rounded-lg"></div>
           <h1 className="font-bold text-xs tracking-widest uppercase">MRPC NODE</h1>
@@ -943,28 +985,30 @@ const VoterDashboard = () => {
         <p className="text-[9px] text-zinc-700 font-black uppercase tracking-[0.5em]">
           Kuzhalmannam Node 2026
         </p>
-      </footer>
+      </footer >
 
       {/* VOTE RECORDED SUCCESS OVERLAY */}
-      {showVoteSuccess && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/90 backdrop-blur-xl animate-in fade-in duration-500">
-          <div className="bg-zinc-900 border border-white/10 p-12 rounded-[56px] text-center max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-500">
-            <div className="w-24 h-24 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(16,185,129,0.2)]">
-              <CheckCircle size={56} className="animate-in slide-in-from-bottom-2 duration-700" />
+      {
+        showVoteSuccess && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/90 backdrop-blur-xl animate-in fade-in duration-500">
+            <div className="bg-zinc-900 border border-white/10 p-12 rounded-[56px] text-center max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-500">
+              <div className="w-24 h-24 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(16,185,129,0.2)]">
+                <CheckCircle size={56} className="animate-in slide-in-from-bottom-2 duration-700" />
+              </div>
+              <h3 className="text-3xl font-black text-white mb-3 uppercase tracking-tight">
+                VOTE RECORDED
+              </h3>
+              <p className="text-zinc-500 text-sm leading-relaxed font-medium">
+                Your ballot has been successfully hashed and transmitted to the secure ledger.
+              </p>
             </div>
-            <h3 className="text-3xl font-black text-white mb-3 uppercase tracking-tight">
-              VOTE RECORDED
-            </h3>
-            <p className="text-zinc-500 text-sm leading-relaxed font-medium">
-              Your ballot has been successfully hashed and transmitted to the secure ledger.
-            </p>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* PASSWORD RESET MODAL */}
       <VoterProfileModal isOpen={showProfileModal} onClose={() => setShowProfileModal(false)} />
-    </div>
+    </div >
   );
 };
 

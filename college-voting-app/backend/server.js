@@ -235,13 +235,23 @@ if (process.env.NODE_ENV === 'production') {
   console.info = () => { };
 }
 
-app.listen(PORT, () => {
+// =====================================================
+// ENVIRONMENT-AWARE HOST BINDING (Security Best Practice)
+// =====================================================
+// Development: Listen on 0.0.0.0 to allow WiFi/LAN access for mobile testing
+// Production: Listen on specific host or let platform decide (more secure)
+const HOST = process.env.NODE_ENV === 'production'
+  ? process.env.HOST || undefined  // Production: use specific host or platform default
+  : '0.0.0.0';                      // Development: allow LAN access
+
+app.listen(PORT, HOST, () => {
   if (process.env.NODE_ENV !== 'production') {
     console.log('\n' + '='.repeat(50));
     console.log('🎓 MODEL RESIDENTIAL POLYTECHNIC COLLEGE');
     console.log('   Secure Voting System');
     console.log('='.repeat(50));
     console.log(`\n🚀 Server running on port ${PORT}`);
+    console.log(`📡 Network: ${HOST} (WiFi/LAN access enabled for testing)`);
     console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`🌍 Timezone: ${process.env.TZ} (IST UTC+5:30)`);
     console.log(`🕒 Server time: ${logISTTime()}`);
