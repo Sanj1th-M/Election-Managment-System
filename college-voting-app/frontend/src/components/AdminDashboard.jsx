@@ -235,7 +235,7 @@ const AdminDashboard = () => {
             </form>
           </div>
           <div className="text-center mt-6 text-zinc-500 text-sm">
-            <p>© 2026 MODEL RESIDENTIAL POLYTECHNIC COLLEGE</p>
+            <p>© 2026 MODEL RESIDENTIAL POLYTECHNIC COLLEGE KUZHALMANNAM</p>
             <p className="mt-1">Election Management System</p>
           </div>
         </motion.div>

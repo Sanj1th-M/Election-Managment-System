@@ -276,7 +276,7 @@ const Login = () => {
           transition={{ delay: 0.6 }}
           className="text-center mt-6 text-zinc-500 text-sm"
         >
-          <p>© 2026 MODEL RESIDENTIAL POLYTECHNIC COLLEGE</p>
+          <p>© 2026 MODEL RESIDENTIAL POLYTECHNIC COLLEGE KUZHALMANNAM</p>
           <p className="mt-1">Election Management System</p>
         </motion.div>
       </motion.div>
