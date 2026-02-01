@@ -34,7 +34,7 @@ const loginLimiter = rateLimit({
     skipFailedRequests: false,
     // Whitelist development IPs to prevent rate limiting during testing
     skip: (req) => {
-        if (process.env.NODE_ENV === 'development') {
+        if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
             const ip = req.ip;
             // Allow localhost and local network (10.30.* subnet)
             return ip === '127.0.0.1' || ip === '::1' || (ip && ip.includes('10.30.'));
@@ -46,11 +46,11 @@ const loginLimiter = rateLimit({
 /**
  * General API Rate Limiter
  * Prevents API abuse
- * Max 100 requests per 15 minutes per IP address
+ * Max 1000 requests per 15 minutes per IP address
  */
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // 100 requests per window
+    max: 1000, // 1000 requests per window (increased from 100)
     message: {
         error: 'Too many requests. Please slow down.'
     },
@@ -60,7 +60,7 @@ const apiLimiter = rateLimit({
     keyGenerator: (req) => req.ip,
     // Whitelist development IPs to prevent rate limiting during testing
     skip: (req) => {
-        if (process.env.NODE_ENV === 'development') {
+        if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
             const ip = req.ip;
             // Allow localhost and local network (10.30.* subnet)
             return ip === '127.0.0.1' || ip === '::1' || (ip && ip.includes('10.30.'));
@@ -84,7 +84,7 @@ const passwordResetLimiter = rateLimit({
     legacyHeaders: false,
     keyGenerator: (req) => req.ip,
     skip: (req) => {
-        if (process.env.NODE_ENV === 'development') {
+        if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
             const ip = req.ip;
             return ip === '127.0.0.1' || ip === '::1' || (ip && ip.includes('10.30.'));
         }

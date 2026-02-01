@@ -571,6 +571,13 @@ router.get(
           timestamp: participationResult.rows[0].voted_at,
           type: 'success',
         });
+      } else {
+        logs.push({
+          id: 'not_voted',
+          title: 'NOT VOTED',
+          timestamp: electionResult.rows[0].created_at,
+          type: 'warning',
+        });
       }
     }
 

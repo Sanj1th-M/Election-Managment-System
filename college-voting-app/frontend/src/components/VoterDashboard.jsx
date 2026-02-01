@@ -167,9 +167,9 @@ const VoterDashboard = () => {
         electionActive: data.electionActive,
         election: data.electionActive
           ? {
-              name: data.electionName,
-              endTime: data.electionEndDate,
-            }
+            name: data.electionName,
+            endTime: data.electionEndDate,
+          }
           : null,
         name: data.name,
         registration_number: data.registration_number,
@@ -406,9 +406,8 @@ const VoterDashboard = () => {
               <button
                 key={tab}
                 onClick={() => setCurrentTab(tab)}
-                className={`text-[10px] font-black uppercase tracking-widest transition-all font-audiowide ${
-                  currentTab === tab ? 'text-white' : 'text-zinc-600 hover:text-zinc-400'
-                }`}
+                className={`text-[10px] font-black uppercase tracking-widest transition-all font-audiowide ${currentTab === tab ? 'text-white' : 'text-zinc-600 hover:text-zinc-400'
+                  }`}
               >
                 {tab}
               </button>
@@ -469,20 +468,18 @@ const VoterDashboard = () => {
             ) : (
               /* State 2 & 3: Active Election (Eligible vs Voted) */
               <div
-                className={`p-10 rounded-[48px] border transition-all duration-1000 ${
-                  status.hasVoted
-                    ? 'bg-emerald-500/5 border-emerald-500/10 shadow-2xl shadow-emerald-500/5'
-                    : 'bg-blue-600/5 border-blue-500/10 shadow-2xl shadow-blue-500/5'
-                }`}
+                className={`p-10 rounded-[48px] border transition-all duration-1000 ${status.hasVoted
+                  ? 'bg-emerald-500/5 border-emerald-500/10 shadow-2xl shadow-emerald-500/5'
+                  : 'bg-blue-600/5 border-blue-500/10 shadow-2xl shadow-blue-500/5'
+                  }`}
               >
                 <div className="flex flex-col md:flex-row justify-between items-center gap-10">
                   <div className="space-y-5 text-center md:text-left">
                     <div
-                      className={`w-14 h-14 rounded-3xl flex items-center justify-center mx-auto md:mx-0 ${
-                        status.hasVoted
-                          ? 'bg-emerald-500/10 text-emerald-400'
-                          : 'bg-blue-500/10 text-blue-400'
-                      }`}
+                      className={`w-14 h-14 rounded-3xl flex items-center justify-center mx-auto md:mx-0 ${status.hasVoted
+                        ? 'bg-emerald-500/10 text-emerald-400'
+                        : 'bg-blue-500/10 text-blue-400'
+                        }`}
                     >
                       {status.hasVoted ? <ShieldCheck size={32} /> : <Users size={32} />}
                     </div>
@@ -567,7 +564,9 @@ const VoterDashboard = () => {
                               ? 'text-blue-500'
                               : n.type === 'success'
                                 ? 'text-emerald-500'
-                                : 'text-zinc-500'
+                                : n.type === 'warning'
+                                  ? 'text-amber-500'
+                                  : 'text-zinc-500'
                           }
                         >
                           {n.title}
@@ -636,11 +635,10 @@ const VoterDashboard = () => {
                     <button
                       onClick={() => handleCastVote(candidate)}
                       disabled={status.hasVoted || votingInProgress}
-                      className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${
-                        status.hasVoted
-                          ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/10'
-                          : 'bg-zinc-100 text-black hover:bg-white active:scale-95 shadow-2xl shadow-white/5'
-                      } disabled:opacity-50`}
+                      className={`w-full py-5 rounded-[24px] font-black uppercase text-[10px] tracking-widest transition-all ${status.hasVoted
+                        ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/10'
+                        : 'bg-zinc-100 text-black hover:bg-white active:scale-95 shadow-2xl shadow-white/5'
+                        } disabled:opacity-50`}
                     >
                       {votingInProgress
                         ? 'TRANSMITTING...'
@@ -654,7 +652,9 @@ const VoterDashboard = () => {
 
               {candidates.length === 0 && (
                 <div className="col-span-full py-20 text-center opacity-30 italic font-medium">
-                  Fetching candidate registry from secure server...
+                  {timeRemaining === '00:00:00'
+                    ? 'Voting time over'
+                    : 'Fetching candidate registry from secure server...'}
                 </div>
               )}
             </div>
