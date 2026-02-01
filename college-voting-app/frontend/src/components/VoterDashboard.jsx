@@ -653,7 +653,7 @@ const VoterDashboard = () => {
               {candidates.length === 0 && (
                 <div className="col-span-full py-20 text-center opacity-30 italic font-medium">
                   {timeRemaining === '00:00:00'
-                    ? 'Voting time over'
+                    ? 'ELECTION BALLOT ARE NOW CLOSED'
                     : 'Fetching candidate registry from secure server...'}
                 </div>
               )}
