@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: mrpc-voting-backend
+    env: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_ROUTE
+        sync: false
+      - key: FRONTEND_URL
+        sync: false

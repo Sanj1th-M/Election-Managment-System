@@ -119,8 +119,8 @@ const EXCLUDE_PATTERNS = [
   '.test.js',
   '.spec.js',
   'verify_',
-  'config/db.js',
-  'server.js',
+  // 'config/db.js', // Allowed for deeper scan
+  // 'server.js',    // Allowed for deeper scan
   'test_db_passwords.js',
   'debug_candidate_photos.js',
   'check_photos.js',

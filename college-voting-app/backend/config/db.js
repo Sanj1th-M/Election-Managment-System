@@ -26,7 +26,7 @@ if (process.env.NODE_ENV === 'production') {
         console.error('Current password detected: ' + (dbPassword || '(not set)'));
         console.error('');
         console.error('IMMEDIATE ACTIONS REQUIRED:');
-        console.error('  1. Generate a strong random password:');
+        console.error('  1. Generate a strong random password');
         console.error('     node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"');
         console.error('  2. Update DB_PASSWORD in your production .env file');
         console.error('  3. Update the PostgreSQL user password to match');
@@ -43,18 +43,37 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // Database connection configuration
-const pool = new Pool({
-    host: process.env.DB_HOST || 'localhost',
-    port: process.env.DB_PORT || 5432,
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME || 'college_voting',
+const connectionConfig = {
     max: 20, // Maximum number of clients in the pool
     idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
     connectionTimeoutMillis: 2000, // Return error after 2 seconds if no connection available
     // CRITICAL: Enforce IST timezone for all database operations
     options: '-c timezone=Asia/Kolkata'
-});
+};
+
+// In production (Render/Neon), use DATABASE_URL if available
+if (process.env.DATABASE_URL) {
+    connectionConfig.connectionString = process.env.DATABASE_URL;
+} else {
+    // Fallback/Local configuration
+    connectionConfig.host = process.env.DB_HOST || 'localhost';
+    connectionConfig.port = process.env.DB_PORT || 5432;
+    connectionConfig.user = process.env.DB_USER || 'postgres';
+    connectionConfig.password = process.env.DB_PASSWORD;
+    connectionConfig.database = process.env.DB_NAME || 'college_voting';
+}
+
+// Enable SSL in production (required for Neon/Render), but optional for local production testing
+const isCloudDB = !!process.env.DATABASE_URL;
+const isExplicitSSL = process.env.DB_SSL === 'true';
+
+if (process.env.NODE_ENV === 'production' && (isCloudDB || isExplicitSSL)) {
+    connectionConfig.ssl = {
+        rejectUnauthorized: false // Allow self-signed certs for cloud DBs
+    };
+}
+
+const pool = new Pool(connectionConfig);
 
 // Test database connection
 pool.on('connect', () => {
