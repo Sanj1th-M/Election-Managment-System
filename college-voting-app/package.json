@@ -19,7 +19,7 @@
         "audit:frontend": "cd frontend && npm audit --audit-level=high"
     },
     "devDependencies": {
-        "eslint": "^8.57.1",
+        "eslint": "^9.39.2",
         "husky": "^8.0.3",
         "lint-staged": "^15.5.2",
         "prettier": "^3.8.1"

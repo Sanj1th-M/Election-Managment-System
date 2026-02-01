@@ -135,8 +135,8 @@ if (process.env.NODE_ENV !== 'production') {
   console.warn('\n' + '!'.repeat(60));
   console.warn(
     '⚠️  SECURITY WARNING: RUNNING IN ' +
-      (process.env.NODE_ENV || 'DEVELOPMENT').toUpperCase() +
-      ' MODE'
+    (process.env.NODE_ENV || 'DEVELOPMENT').toUpperCase() +
+    ' MODE'
   );
   console.warn('   - Session cookies will NOT be marked as "Secure" (HTTP allowed)');
   console.warn('   - Detailed error messages may be leaked to clients');
@@ -170,16 +170,7 @@ app.use(
 // STATIC FILES (Uploads)
 // =====================================================
 
-// Serve uploads directory (with caching, no directory listing)
-app.use(
-  '/uploads',
-  express.static(path.join(__dirname, 'uploads'), {
-    dotfiles: 'deny', // Deny access to dotfiles
-    index: false, // Disable directory listing
-    maxAge: '1d', // Cache for 1 day
-    etag: true,
-  })
-);
+// Static files serving removed (Images are now stored/served from Database)
 
 // =====================================================
 // API ROUTES
@@ -240,8 +231,8 @@ app.use(productionErrorHandler);
 
 // Suppress console.log in production (security best practice)
 if (process.env.NODE_ENV === 'production') {
-  console.log = () => {};
-  console.info = () => {};
+  console.log = () => { };
+  console.info = () => { };
 }
 
 app.listen(PORT, () => {

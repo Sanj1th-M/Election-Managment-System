@@ -14,7 +14,7 @@ const verifyAdmin = (req, res, next) => {
   // Null-safety: Check session exists before accessing properties
   if (!req.session || !req.session.user) {
     return res.status(401).json({
-      error: 'Unauthorized access',
+      error: 'ADMIN-AUTH: Unauthorized access',
     });
   }
 
@@ -44,7 +44,7 @@ const verifyVoter = async (req, res, next) => {
   // 1. Check if session exists
   if (!req.session || !req.session.voter) {
     return res.status(401).json({
-      error: 'Unauthorized access',
+      error: 'VOTER-AUTH: Unauthorized access',
     });
   }
 

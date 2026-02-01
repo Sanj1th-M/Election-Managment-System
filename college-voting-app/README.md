@@ -1,83 +1,127 @@
-# College Voting System
+![Security: Hardened](https://img.shields.io/badge/Security-Hardened-success) ![Stack: PERN](https://img.shields.io/badge/Stack-PERN-blue) ![Status: Production](https://img.shields.io/badge/Status-Production-red)
 
-A secure, full-stack PERN (PostgreSQL, Express, React, Node.js) voting application designed for Model Residential Polytechnic College.
+# MRPC College Online Voting System
 
-## 🔒 Security Warning
+A full-stack secure electronic voting application built for Model Residential Polytechnic College using the PERN Stack (PostgreSQL, Express.js, React, Node.js).
 
-> [!IMPORTANT]
-> **NEVER COMMIT SECRETS**
-> This repository is configured to strictly ignore environment variables (`.env`), SSL keys, and database files.
-> *   **Do not** force-add sensitive files.
-> *   **Do not** commit real passwords or API keys in code comments.
-> *   **Do not** commit the `uploads/` folder content (except `.gitkeep`).
+## Why This System?
 
-## 🚀 Setup Instructions
+Standard voting systems often fail due to critical vulnerabilities: race conditions enabling double votes, compromised anonymity through traceable data, and client-side manipulation.
 
-### Prerequisites
+**The Solution:** This system enforces **ACID compliance** and **pessimistic locking** at the database level to physically prevent double-voting. It guarantees **true anonymity** by architecturally decoupling voter identity from ballots and eliminates fraud vectors through strict **server-side validation** and **defense-in-depth** security layers.
+
+## Security Architecture
+
+This application is built on a production-ready security foundation designed to integrity and secrecy:
+
+*   **ACID Compliance:** Uses SQL transactions (`BEGIN`/`COMMIT`) to ensure all-or-nothing vote recording.
+*   **Concurrency Control:** Implements Pessimistic Locking (`SELECT ... FOR UPDATE`) to strictly prevent race conditions and double-voting.
+*   **Secret Ballot:** Uses Data Decoupling (separate tables for 'Voters' and 'Ballots' with no foreign key link) to guarantee anonymity.
+*   **Timezone Integrity:** Enforces strict server-side IST (Indian Standard Time) deadlines to prevent client-side clock manipulation.
+*   **Defense in Depth:** Includes Bcrypt hashing, HttpOnly/Secure cookies for session management, and Parameterized Queries to block SQL Injection.
+
+## Tech Stack
+
+*   **Frontend:** React.js, Tailwind CSS (Glassmorphism UI).
+*   **Backend:** Node.js, Express.js.
+*   **Database:** PostgreSQL.
+
+![Dashboard Screenshot]
+
+## Getting Started
+
+### 1. Prerequisites
 *   Node.js (v18+)
 *   PostgreSQL
+*   npm or yarn
 
-### 1. Installation
+### 2. Database Setup
+Run the schema file to initialize tables and triggers:
+```bash
+psql -U postgres -d your_db_name -f database/schema.sql
+```
 
-Cloning the repo and installing dependencies:
+### 3. Environment Variables
+Create a `.env` file in the `backend` directory by copying the example file:
 
 ```bash
-# Install Root (if any workspace tools are used)
-npm install
-
-# Install Backend
 cd backend
-npm install
-
-# Install Frontend
-cd ../frontend
-npm install
+cp .env.example .env
 ```
 
-### 2. Configuration
+Then, open the `.env` file and update the values with your local configuration:
 
-Create `.env` files based on the examples.
-
-**Backend (`backend/.env`):**
-```ini
-PORT=5000
-DB_USER=your_db_user
-DB_PASSWORD=your_db_password
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=college_voting
-JWT_SECRET=your_super_secret_key_change_this
-SESSION_SECRET=another_secret_key_change_this
-NODE_ENV=development
+```env
+DATABASE_URL=postgres://user:password@localhost:5432/your_db_name
+SESSION_SECRET=your_secure_random_string
+TZ='Asia/Kolkata'
+# Keep 'development' for local testing (allows HTTP cookies)
+# Use 'production' for live deployment (requires HTTPS)
+NODE_ENV='development'
 ```
 
-**Frontend (`frontend/.env`):**
-```ini
-VITE_API_URL=http://localhost:5000/api
-```
+### 4. Run Commands
 
-### 3. Running the App
-
-It is recommended to run the backend and frontend in separate terminals.
-
-**Terminal 1 (Backend):**
+**Server (Backend)**
 ```bash
 cd backend
-npm run dev
+npm install
+npm start
 ```
 
-**Terminal 2 (Frontend):**
+**Client (Frontend)**
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
 
-## 📂 Project Structure
+## Testing & Quality Assurance
 
-*   `backend/` - Node.js/Express API, database migrations, and business logic.
-*   `frontend/` - React/Vite application for Voter and Admin interfaces.
-*   `docs/` - Project documentation and security reports.
+Ensure code stability and security compliance before deployment.
 
-## 🛡️ License
+### Security Checks (Root Directory)
+```bash
+# Custom security scanner (detects secrets & SQLi)
+node scripts/security-scan.js
+```
 
-Private and Confidential - Model Residential Polytechnic College
+### Backend
+```bash
+cd backend
+# Run Unit & Integration Tests
+npm test
+
+# Run Security Audit
+npm run audit
+
+# Linting
+npm run lint
+```
+
+### Frontend
+```bash
+cd frontend
+# Linting
+npm run lint
+```
+
+## Deployment
+
+The system is designed for cloud deployment:
+*   **Frontend**: Verified on **Vercel** (Automatic deployments via GitHub).
+*   **Backend**: Optimized for **Render** (Node.js environment).
+*   **Database**: **Neon (serverless PostgreSQL)**.
+
+## Project Structure
+
+```
+├── backend/            # Express.js API, Security Logic, Database Config
+├── frontend/           # React.js UI, Tailwind CSS, Voter Interface
+├── database/           # SQL Schema, Triggers, Stored Procedures
+└── scripts/            # Utility scripts (Security Scan, Seeding)
+```
+
+## License
+
+This project is proprietary software of **Model Residential Polytechnic College**. All rights reserved.

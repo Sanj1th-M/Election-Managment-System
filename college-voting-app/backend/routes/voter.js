@@ -29,6 +29,7 @@ router.post(
   '/login',
   loginLimiter,
   asyncHandler(async (req, res) => {
+    console.log('[DEBUG] Login request received:', req.body);
     const { registration_number, password } = req.body;
 
     if (!registration_number || !password) {
