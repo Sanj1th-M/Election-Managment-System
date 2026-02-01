@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 /**
  * =====================================================
  * MODEL RESIDENTIAL POLYTECHNIC COLLEGE
@@ -142,7 +143,9 @@ const AdminDashboard = () => {
           </div>
 
           <div className="glass-card p-8">
-            <h2 className="text-2xl font-bold mb-6 font-audiowide text-center">Admin Login</h2>
+            <h2 className="text-2xl font-bold mb-6 font-audiowide text-center uppercase text-chrome">
+              Admin Login
+            </h2>
 
             {error && (
               <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-4">
@@ -392,6 +395,13 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
 
   const handleSubmit = async e => {
     e.preventDefault();
+
+    // Validation: Title must contain at least one letter
+    if (!/[a-zA-Z]/.test(formData.title)) {
+      showStatus('Error', 'Position title must contain at least one letter', 'error');
+      return;
+    }
+
     setLoading(true);
     try {
       await api.post(`/${ADMIN_ROUTE}/positions`, formData);
@@ -423,9 +433,16 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
             type="text"
             placeholder="Position Title (e.g., President)"
             value={formData.title}
-            onChange={e => setFormData({ ...formData, title: e.target.value })}
+            onChange={e => {
+              // Strict Whitelist: Alphanumeric, spaces, &, -
+              const val = e.target.value.replace(/[^a-zA-Z0-9\s&-]/g, '').slice(0, 100);
+              setFormData({ ...formData, title: val });
+            }}
             className="glass-input w-full"
             required
+            maxLength={100}
+            autoComplete="off"
+            spellCheck="false"
           />
           <div className="grid grid-cols-2 gap-4">
             <div>

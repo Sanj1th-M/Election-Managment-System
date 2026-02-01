@@ -155,7 +155,7 @@ const Login = () => {
           className="glass-card p-8"
         >
           <h2
-            className="text-2xl font-bold mb-6 font-audiowide"
+            className="text-2xl font-bold mb-6 font-audiowide text-center uppercase text-chrome"
             style={{ fontFamily: "'Audiowide', sans-serif" }}
           >
             Student Login
