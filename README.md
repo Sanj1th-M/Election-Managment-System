@@ -1,48 +1,140 @@
-# 🗳️Election-Managment-System
-A secure, automated Election Management System for Model Residential Polytechinic College featuring a real-time student dashboard and administrative control panel.
+![Security: Hardened](https://img.shields.io/badge/Security-Hardened-success) ![Stack: PERN](https://img.shields.io/badge/Stack-PERN-blue) ![Status: Production](https://img.shields.io/badge/Status-Production-red)
 
-Next-Generation Secure Voting Platform for Model Residential Polytechnic College
+# MRPC College Online Voting System
 
-🌟 Overview
+A full-stack secure electronic voting application built for Model Residential Polytechnic College using the PERN Stack (PostgreSQL, Express.js, React, Node.js).
 
-The MRPC Election Management System is a high-fidelity, secure, and automated digital voting platform. Designed specifically for college environments, it replaces traditional manual voting with a seamless, anonymous, and tamper-proof digital experience.
+## Why This System?
 
-The platform features a Glassmorphism UI optimized for mobile and desktop, ensuring high accessibility for students across all devices.
+Standard voting systems often fail due to critical vulnerabilities: race conditions enabling double votes, compromised anonymity through traceable data, and client-side manipulation.
 
-✨ Key Features
+**The Solution:** This system enforces **ACID compliance** and **pessimistic locking** at the database level to physically prevent double-voting. It guarantees **true anonymity** by architecturally decoupling voter identity from ballots and eliminates fraud vectors through strict **server-side validation** and **defense-in-depth** security layers.
 
-Dynamic Voter Participation: Automatically resets voter eligibility per election. No manual database clearing required between sessions.
+## Security Architecture
 
-Anonymous Ballot Processing: Uses a decoupled relational architecture where votes are stored separately from participation records to ensure 100% voter privacy.
+This application is built on a production-ready security foundation designed to integrity and secrecy:
 
-Real-time Admin Dashboard: * Instant Election Start/Stop (Master Kill-switch).
+*   **ACID Compliance:** Uses SQL transactions (`BEGIN`/`COMMIT`) to ensure all-or-nothing vote recording.
+*   **Concurrency Control:** Implements Pessimistic Locking (`SELECT ... FOR UPDATE`) to strictly prevent race conditions and double-voting.
+*   **Secret Ballot:** Uses Data Decoupling (separate tables for 'Voters' and 'Ballots' with no foreign key link) to guarantee anonymity.
+*   **Timezone Integrity:** Enforces strict server-side IST (Indian Standard Time) deadlines to prevent client-side clock manipulation.
+*   **Defense in Depth:** Includes Bcrypt hashing, HttpOnly/Secure cookies for session management, and Parameterized Queries to block SQL Injection.
 
-Live candidate management.
+## Tech Stack
 
-Automated result calculation.
+*   **Frontend:** React.js, Tailwind CSS (Glassmorphism UI).
+*   **Backend:** Node.js, Express.js.
+*   **Database:** PostgreSQL.
 
-Glassmorphism Design: A premium dark-mode aesthetic featuring high-fidelity tactile animations and responsive scaling.
+## Screenshots
 
-Anti-Overflow Protection: UI safeguards against layout-breaking inputs (e.g., long registration numbers or names).
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
+*Real-time election monitoring with live statistics and candidate management*
 
-🛡️ Security Architecture (Defense in Depth)
+### Voting Interface
+![Voting Interface](screenshots/voting-interface.png)
+*Secure ballot interface with glassmorphism design*
 
-This project implements a multi-layered security model:
+### Vote Confirmation
+![Vote Confirmation](screenshots/vote-confirmation.png)
+*Cryptographic vote verification and receipt*
 
-Parameterized SQL Queries: Protection against SQL Injection (SQLi) at the database driver level.
 
-Participation Tracking: A unique voter_participation table with a UNIQUE constraint on (voter_reg, election_id) prevents double-voting.
+## Getting Started
 
-Backend Validation: Strict character limits (maxLength) and type-checking on all API endpoints.
+### 1. Prerequisites
+*   Node.js (v18+)
+*   PostgreSQL
+*   npm or yarn
 
-Session Security: Administrative routes are protected by middleware to prevent unauthorized access.
+### 2. Database Setup
+Run the schema file to initialize tables and triggers:
+```bash
+psql -U postgres -d your_db_name -f database/schema.sql
+```
 
-💻 Tech Stack
+### 3. Environment Variables
+Create a `.env` file in the `backend` directory by copying the example file:
 
-Frontend: React.js, Tailwind CSS, Lucide React (Icons).
+```bash
+cd backend
+cp .env.example .env
+```
 
-Backend: Node.js, Express.js.
+Then, open the `.env` file and update the values with your local configuration:
 
-Database: PostgreSQL (Relational Data Model).
+```env
+DATABASE_URL=postgres://user:password@localhost:5432/your_db_name
+SESSION_SECRET=your_secure_random_string
+TZ='Asia/Kolkata'
+# Keep 'development' for local testing (allows HTTP cookies)
+# Use 'production' for live deployment (requires HTTPS)
+NODE_ENV='development'
+```
 
-State Management: React Hooks & Context API.
+### 4. Run Commands
+
+**Server (Backend)**
+```bash
+cd backend
+npm install
+npm start
+```
+
+**Client (Frontend)**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## Testing & Quality Assurance
+
+Ensure code stability and security compliance before deployment.
+
+### Security Checks (Root Directory)
+```bash
+# Custom security scanner (detects secrets & SQLi)
+node scripts/security-scan.js
+```
+
+### Backend
+```bash
+cd backend
+# Run Unit & Integration Tests
+npm test
+
+# Run Security Audit
+npm run audit
+
+# Linting
+npm run lint
+```
+
+### Frontend
+```bash
+cd frontend
+# Linting
+npm run lint
+```
+
+## Deployment
+
+The system is designed for cloud deployment:
+*   **Frontend**: Verified on **Vercel** (Automatic deployments via GitHub).
+*   **Backend**: Optimized for **Render** (Node.js environment).
+*   **Database**: **Neon (serverless PostgreSQL)**.
+
+## Project Structure
+
+```
+├── backend/            # Express.js API, Security Logic, Database Config
+├── frontend/           # React.js UI, Tailwind CSS, Voter Interface
+├── database/           # SQL Schema, Triggers, Stored Procedures
+└── scripts/            # Utility scripts (Security Scan, Seeding)
+```
+
+## License
+
+This project is proprietary software of **Model Residential Polytechnic College**. All rights reserved.
