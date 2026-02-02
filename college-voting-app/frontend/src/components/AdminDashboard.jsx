@@ -114,8 +114,6 @@ const AdminDashboard = () => {
         await api.delete(`/${ADMIN_ROUTE}/elections/${id}`);
       } else if (type === 'start-election') {
         await api.post(`/${ADMIN_ROUTE}/elections/${id}/start`);
-      } else if (type === 'stop-election') {
-        await api.post(`/${ADMIN_ROUTE}/elections/${id}/stop`);
       }
 
       setRefreshTrigger(prev => prev + 1);
@@ -300,11 +298,10 @@ const AdminDashboard = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 rounded-xl font-medium transition-all uppercase tracking-wider font-audiowide ${
-                  activeTab === tab
-                    ? 'bg-white/15 text-white'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
-                }`}
+                className={`px-6 py-3 rounded-xl font-medium transition-all uppercase tracking-wider font-audiowide ${activeTab === tab
+                  ? 'bg-white/15 text-white'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  }`}
               >
                 {tab}
               </button>
@@ -852,13 +849,12 @@ const VotersTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                     <td>{voter.registration_number}</td>
                     <td>
                       <span
-                        className={`px-2 py-1 rounded text-sm ${
-                          voter.status === 'Confirmed'
-                            ? 'bg-green-500/20 text-green-400'
-                            : voter.status === 'Processing'
-                              ? 'bg-yellow-500/20 text-yellow-400'
-                              : 'bg-zinc-500/20 text-zinc-400'
-                        }`}
+                        className={`px-2 py-1 rounded text-sm ${voter.status === 'Confirmed'
+                          ? 'bg-green-500/20 text-green-400'
+                          : voter.status === 'Processing'
+                            ? 'bg-yellow-500/20 text-yellow-400'
+                            : 'bg-zinc-500/20 text-zinc-400'
+                          }`}
                       >
                         {voter.status}
                       </span>
@@ -939,14 +935,6 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
     );
   };
 
-  const handleStop = id => {
-    openDeleteModal(
-      'stop-election',
-      id,
-      'Stop Election?',
-      'Are you sure you want to stop this election? Voters will no longer be able to cast votes.'
-    );
-  };
 
   const handleDelete = id => {
     openDeleteModal(
@@ -1022,11 +1010,10 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                     {new Date(elec.end_date).toLocaleString()}
                   </p>
                   <span
-                    className={`inline-block mt-2 px-3 py-1 rounded text-sm ${
-                      elec.is_active
-                        ? 'bg-green-500/20 text-green-400'
-                        : 'bg-zinc-500/20 text-zinc-400'
-                    }`}
+                    className={`inline-block mt-2 px-3 py-1 rounded text-sm ${elec.is_active
+                      ? 'bg-green-500/20 text-green-400'
+                      : 'bg-zinc-500/20 text-zinc-400'
+                      }`}
                   >
                     {elec.is_active ? 'Active' : 'Inactive'}
                   </span>
@@ -1046,9 +1033,9 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                       </span>
                     )
                   ) : (
-                    <button onClick={() => handleStop(elec.id)} className="btn-danger px-4 py-2">
-                      Stop
-                    </button>
+                    <span className="text-emerald-500 font-medium px-4 py-2">
+                      Running
+                    </span>
                   )}
                   <button
                     onClick={() => handleDelete(elec.id)}

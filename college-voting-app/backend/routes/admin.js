@@ -594,10 +594,35 @@ router.delete(
 router.get(
   '/results',
   asyncHandler(async (req, res) => {
+    const { isPastDeadlineIST } = require('../utils/timeUtils');
+
+    // Auto-stop any expired active elections before checking
+    const activeElections = await pool.query(
+      'SELECT id, end_date FROM Elections WHERE is_active = TRUE'
+    );
+
+    for (const election of activeElections.rows) {
+      if (isPastDeadlineIST(election.end_date)) {
+        await pool.query('UPDATE Elections SET is_active = FALSE WHERE id = $1', [election.id]);
+        await logAudit(req.adminUser, `Auto-stopped election (expired): ID ${election.id}`);
+      }
+    }
+
     // Check if there's an active election
     const activeCheck = await pool.query('SELECT id, name FROM Elections WHERE is_active = TRUE');
 
     if (activeCheck.rows.length > 0) {
+      return res.status(403).json({
+        error: 'Cannot view results while election is active',
+      });
+    }
+
+    // Check if at least one election has ended (inactive AND past end_date)
+    const endedElectionCheck = await pool.query(
+      'SELECT id FROM Elections WHERE is_active = FALSE AND end_date < NOW() LIMIT 1'
+    );
+
+    if (endedElectionCheck.rows.length === 0) {
       return res.status(403).json({
         error: 'Cannot view results while election is active',
       });

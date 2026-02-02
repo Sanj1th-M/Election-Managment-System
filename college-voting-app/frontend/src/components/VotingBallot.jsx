@@ -20,6 +20,7 @@ const VotingBallot = () => {
     const [submitting, setSubmitting] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [error, setError] = useState('');
+    const [votingProgress, setVotingProgress] = useState({ completed: 0, total: 0 });
 
     // Auto-logout after 15 minutes of inactivity
     useIdleTimer(() => {
@@ -36,6 +37,7 @@ const VotingBallot = () => {
             const response = await api.get('/voter/ballot');
             setElection(response.data.election);
             setBallot(response.data.ballot);
+            setVotingProgress({ completed: 0, total: response.data.ballot.length });
         } catch (err) {
             setError(err.response?.data?.error || 'Failed to load ballot');
         } finally {
@@ -44,10 +46,18 @@ const VotingBallot = () => {
     };
 
     const handleSelectCandidate = (positionId, candidateId) => {
-        setSelectedVotes(prev => ({
-            ...prev,
-            [positionId]: candidateId
-        }));
+        setSelectedVotes(prev => {
+            const updated = {
+                ...prev,
+                [positionId]: candidateId
+            };
+
+            // Update progress
+            const newCompleted = Object.keys(updated).length;
+            setVotingProgress({ completed: newCompleted, total: ballot?.length || 0 });
+
+            return updated;
+        });
     };
 
     const handleSubmitClick = () => {
@@ -148,6 +158,41 @@ const VotingBallot = () => {
                 </div>
             </motion.div>
 
+            {/* Progress Indicator */}
+            <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-8 glass-card p-6 rounded-2xl"
+            >
+                <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-bold text-zinc-400">BALLOT PROGRESS</span>
+                    <span className="text-lg font-black text-white">
+                        {votingProgress.completed} / {votingProgress.total}
+                    </span>
+                </div>
+                <div className="w-full bg-white/5 rounded-full h-3 overflow-hidden">
+                    <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(votingProgress.completed / votingProgress.total) * 100}%` }}
+                        transition={{ duration: 0.3 }}
+                        className="h-full bg-gradient-to-r from-green-500 to-emerald-400"
+                    />
+                </div>
+                {votingProgress.completed < votingProgress.total && (
+                    <p className="text-sm text-zinc-500 mt-3">
+                        Select a candidate for {votingProgress.total - votingProgress.completed} more {votingProgress.total - votingProgress.completed === 1 ? 'position' : 'positions'}
+                    </p>
+                )}
+                {votingProgress.completed === votingProgress.total && votingProgress.total > 0 && (
+                    <p className="text-sm text-green-400 mt-3 flex items-center gap-2">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        All positions selected! Ready to submit.
+                    </p>
+                )}
+            </motion.div>
+
             {/* Error Message */}
             {error && (
                 <motion.div
@@ -196,8 +241,8 @@ const VotingBallot = () => {
                                             whileTap={{ scale: 0.98 }}
                                             onClick={() => handleSelectCandidate(position.position_id, candidate.id)}
                                             className={`relative p-6 rounded-3xl border-2 transition-all cursor-pointer ${isSelected
-                                                    ? 'bg-white/10 border-white shadow-2xl shadow-white/5'
-                                                    : 'bg-white/[0.03] border-white/5 hover:border-white/20'
+                                                ? 'bg-white/10 border-white shadow-2xl shadow-white/5'
+                                                : 'bg-white/[0.03] border-white/5 hover:border-white/20'
                                                 }`}
                                         >
                                             {/* Candidate Photo */}
@@ -253,8 +298,8 @@ const VotingBallot = () => {
             >
                 <button
                     onClick={handleSubmitClick}
-                    disabled={submitting}
-                    className="group relative bg-white text-zinc-950 px-16 py-6 rounded-[2rem] font-black text-2xl hover:scale-105 transition-all shadow-2xl shadow-white/20 active:scale-95 disabled:opacity-50"
+                    disabled={submitting || votingProgress.completed < votingProgress.total}
+                    className="group relative bg-white text-zinc-950 px-16 py-6 rounded-[2rem] font-black text-2xl hover:scale-105 transition-all shadow-2xl shadow-white/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                     <span className="relative z-10 flex items-center gap-3">
                         {submitting ? <div className="spinner !border-zinc-950"></div> : 'Confirm Your Vote'}

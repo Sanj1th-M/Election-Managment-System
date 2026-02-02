@@ -92,8 +92,33 @@ const passwordResetLimiter = rateLimit({
     },
 });
 
+/**
+ * Vote Submission Rate Limiter
+ * Prevents vote manipulation attempts
+ * 5 attempts per 15 minutes
+ */
+const voteLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 5, // 5 vote submission attempts
+    message: {
+        error: 'Too many vote submission attempts. Please try again after 15 minutes.'
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.ip,
+    skip: (req) => {
+        if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
+            const ip = req.ip;
+            // Allow localhost and local network (10.30.* subnet)
+            return ip === '127.0.0.1' || ip === '::1' || (ip && ip.includes('10.30.'));
+        }
+        return false;
+    },
+});
+
 module.exports = {
     loginLimiter,
     apiLimiter,
-    passwordResetLimiter
+    passwordResetLimiter,
+    voteLimiter
 };

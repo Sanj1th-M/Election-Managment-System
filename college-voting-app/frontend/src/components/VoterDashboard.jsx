@@ -509,7 +509,7 @@ const VoterDashboard = () => {
                     </div>
                   ) : (
                     <button
-                      onClick={() => setCurrentTab('candidates')}
+                      onClick={() => navigate('/vote')}
                       className="group bg-white text-black px-12 py-5 rounded-[24px] font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all flex items-center gap-4 active:scale-95 shadow-2xl shadow-white/5"
                     >
                       Open Ballot

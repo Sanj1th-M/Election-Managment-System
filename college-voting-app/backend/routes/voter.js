@@ -18,7 +18,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const { verifyVoter } = require('../middleware/auth');
-const { loginLimiter, passwordResetLimiter } = require('../middleware/rateLimit');
+const { loginLimiter, passwordResetLimiter, voteLimiter } = require('../middleware/rateLimit');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { isPastDeadlineIST } = require('../utils/timeUtils');
 /**
@@ -247,7 +247,7 @@ router.get(
 
     // Get positions and candidates
     const ballot = await pool.query(
-      `        SELECT 
+      `SELECT 
             p.id as position_id,
             p.title as position_title,
             p.max_votes_allowed,
@@ -260,7 +260,7 @@ router.get(
                 ) ORDER BY c.name
             ) as candidates
         FROM Positions p
-        LEFT JOIN Candidates c ON c.position_id = p.id AND c.election_id = $1
+        INNER JOIN Candidates c ON c.position_id = p.id AND c.election_id = $1
         GROUP BY p.id, p.title, p.max_votes_allowed, p.display_order
         ORDER BY p.display_order
     `,
@@ -284,6 +284,7 @@ router.get(
 router.post(
   '/vote',
   verifyVoter,
+  voteLimiter,
   asyncHandler(async (req, res) => {
     const { votes } = req.body; // Array of { position_id, candidate_id }
     const voterRegNumber = req.voterRegNumber;
@@ -293,10 +294,24 @@ router.post(
       console.log('[VOTE SUBMISSION DEBUG] Vote count:', votes?.length);
     }
 
+    // SECURITY FIX #1: Strict input validation
     if (!votes || !Array.isArray(votes) || votes.length === 0) {
       return res.status(400).json({
         error: 'Invalid vote data',
       });
+    }
+
+    // Validate each vote has valid integer IDs
+    for (const vote of votes) {
+      const positionId = parseInt(vote.position_id, 10);
+      const candidateId = parseInt(vote.candidate_id, 10);
+
+      if (!Number.isInteger(positionId) || positionId <= 0 ||
+        !Number.isInteger(candidateId) || candidateId <= 0) {
+        return res.status(400).json({
+          error: 'Invalid vote format: IDs must be positive integers',
+        });
+      }
     }
 
     // BEGIN TRANSACTION
@@ -328,26 +343,57 @@ router.post(
 
       const election = electionResult.rows[0];
 
-      // 3. Double-vote prevention (Relational check)
-      const participationResult = await client.query(
-        'SELECT id FROM voter_participation WHERE voter_registration_number = $1 AND election_id = $2',
-        [voterRegNumber, election.id]
-      );
-
-      if (participationResult.rows.length > 0) {
-        if (process.env.NODE_ENV === 'development') {
-          console.log(
-            `[DEBUG] Blocked vote for voter ${voterRegNumber} - already voted in election ${election.id}`
-          );
-        }
-        throw new Error(
-          `INTERNAL_STATUS_ERROR: You have already participated in this election (${election.id})`
-        );
+      // 3. Check for duplicate positions in submission (within same request)
+      const positionIds = votes.map(v => parseInt(v.position_id, 10));
+      const uniquePositionIds = new Set(positionIds);
+      if (positionIds.length !== uniquePositionIds.size) {
+        throw new Error('Cannot vote for the same position multiple times');
       }
 
-      // Also prevent parallel submission using the locked status
-      if (voterStatus === 'Processing') {
-        throw new Error('Vote is currently being processed');
+      // SECURITY FIX #2: Validate position count against actual election positions
+      const validPositions = await client.query(
+        'SELECT DISTINCT p.id FROM Positions p INNER JOIN Candidates c ON c.position_id = p.id WHERE c.election_id = $1',
+        [election.id]
+      );
+
+      const validPositionIds = new Set(validPositions.rows.map(p => p.id));
+
+      // Check all submitted positions exist in this election
+      for (const positionId of positionIds) {
+        if (!validPositionIds.has(positionId)) {
+          throw new Error('Invalid position in ballot');
+        }
+      }
+
+      // SECURITY FIX #3: Atomic voter status check and update (prevents race condition)
+      const statusUpdate = await client.query(
+        'UPDATE Voters SET status = $1 WHERE registration_number = $2 AND status != $1 AND status != $3 RETURNING id',
+        ['Processing', voterRegNumber, 'Processing']
+      );
+
+      if (statusUpdate.rowCount === 0) {
+        throw new Error('Vote is currently being processed or already submitted');
+      }
+
+      // SECURITY FIX #4: Double-vote prevention (INSERT first, let UNIQUE constraint enforce atomicity)
+      // This prevents TOCTOU race condition - if vote already exists, this will fail
+      try {
+        await client.query(
+          'INSERT INTO voter_participation (voter_registration_number, election_id) VALUES ($1, $2)',
+          [voterRegNumber, election.id]
+        );
+      } catch (insertError) {
+        // Check if it's a unique constraint violation
+        if (insertError.code === '23505') { // PostgreSQL unique violation code
+          if (process.env.NODE_ENV === 'development') {
+            console.log(
+              `[DEBUG] Blocked vote for voter ${voterRegNumber} - already voted in election ${election.id}`
+            );
+          }
+          throw new Error('You have already participated in this election');
+        }
+        // Re-throw other errors
+        throw insertError;
       }
 
       // 4. Check election time constraint (using IST)
@@ -362,8 +408,10 @@ router.post(
       ]);
 
       // 5. Insert votes (ANONYMOUS - no voter_id)
+      // Use validated integer IDs from input validation
       for (const vote of votes) {
-        const { position_id, candidate_id } = vote;
+        const position_id = parseInt(vote.position_id, 10);
+        const candidate_id = parseInt(vote.candidate_id, 10);
 
         // Validate candidate belongs to this election and position
         const candidateCheck = await client.query(
@@ -382,11 +430,7 @@ router.post(
         );
       }
 
-      // 6. Record voter participation (without linking to specific votes)
-      await client.query(
-        'INSERT INTO voter_participation (voter_registration_number, election_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-        [voterRegNumber, election.id]
-      );
+      // Note: voter_participation was already inserted earlier (step 4) for race condition prevention
 
       // 7. Update voter status to Confirmed (legacy field, kept for compatibility)
       await client.query('UPDATE Voters SET status = $1 WHERE registration_number = $2', [
@@ -397,8 +441,21 @@ router.post(
       // COMMIT TRANSACTION
       await client.query('COMMIT');
 
-      // Destroy session (auto-logout after vote)
-      req.session.destroy();
+      // SECURITY FIX #5: Regenerate session ID to prevent session fixation
+      // Don't destroy immediately - allow confirmation viewing, but refresh the session ID
+      if (req.session) {
+        const oldSessionData = { ...req.session };
+        req.session.regenerate((err) => {
+          if (err) {
+            console.error('Session regeneration failed:', err);
+          } else {
+            // Restore session data after regeneration
+            Object.assign(req.session, oldSessionData);
+            req.session.hasVoted = true;
+            req.session.votedAt = new Date();
+          }
+        });
+      }
 
       res.json({
         message: 'Vote submitted successfully',
@@ -593,7 +650,20 @@ router.get(
   '/live-metrics',
   verifyVoter,
   asyncHandler(async (req, res) => {
-    // 1. Check for active election
+    const { isPastDeadlineIST } = require('../utils/timeUtils');
+
+    // Auto-stop any expired active elections
+    const activeElections = await pool.query(
+      'SELECT id, end_date FROM Elections WHERE is_active = TRUE'
+    );
+
+    for (const election of activeElections.rows) {
+      if (isPastDeadlineIST(election.end_date)) {
+        await pool.query('UPDATE Elections SET is_active = FALSE WHERE id = $1', [election.id]);
+      }
+    }
+
+    // 1. Check for active election (after auto-stop)
     const electionResult = await pool.query(
       'SELECT id, name FROM Elections WHERE is_active = TRUE LIMIT 1'
     );
@@ -652,10 +722,36 @@ router.get(
   '/results',
   verifyVoter,
   asyncHandler(async (req, res) => {
+    const { isPastDeadlineIST } = require('../utils/timeUtils');
+
+    // Auto-stop any expired active elections before checking
+    const activeElections = await pool.query(
+      'SELECT id, end_date FROM Elections WHERE is_active = TRUE'
+    );
+
+    for (const election of activeElections.rows) {
+      if (isPastDeadlineIST(election.end_date)) {
+        await pool.query('UPDATE Elections SET is_active = FALSE WHERE id = $1', [election.id]);
+        // Note: No audit log here since this is voter route without req.adminUser
+      }
+    }
+
     // Check if there's an active election
     const activeCheck = await pool.query('SELECT id, name FROM Elections WHERE is_active = TRUE');
 
     if (activeCheck.rows.length > 0) {
+      return res.status(403).json({
+        error: 'Cannot view results while election is active',
+      });
+    }
+
+    // Check if at least one election has ended (inactive)
+    // We prioritize the most recently ended election
+    const endedElectionCheck = await pool.query(
+      'SELECT id, name FROM Elections WHERE is_active = FALSE ORDER BY end_date DESC LIMIT 1'
+    );
+
+    if (endedElectionCheck.rows.length === 0) {
       return res.status(403).json({
         error: 'Cannot view results while election is active',
       });

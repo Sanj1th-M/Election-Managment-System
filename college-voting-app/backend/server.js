@@ -167,6 +167,13 @@ app.use(
 );
 
 // =====================================================
+// SECURITY LOGGING (OWASP A09)
+// =====================================================
+// Log all 401/403 authentication failures
+const { logSecurityEvent } = require('./middleware/securityLogger');
+app.use(logSecurityEvent);
+
+// =====================================================
 // STATIC FILES (Uploads)
 // =====================================================
 
