@@ -81,12 +81,35 @@ lerna-debug.log*
 # =====================================================
 # Lint & Scan Results (Development Artifacts)
 # =====================================================
+# Lint reports (all locations)
 lint-frontend.json
 lint-backend.json
-lint_results_new.txt
 lint_results*.txt
 lint_error.log
+lint*.txt
+lint*.log
+*_lint.txt
+*_lint*.txt
+lint_output*.txt
+lint_full*.txt
 scan-output.txt
+
+# Test outputs
+test_output*.txt
+test_results*.json
+frontend_audit.log
+error.log
+
+# Debug/Inspection scripts
+check_*.js
+debug_*.js
+inspect_*.js
+inspect_*.mjs
+simulate_*.js
+verify_*.js
+create_test_*.js
+
+# PowerShell scripts
 *.ps1
 
 # =====================================================
@@ -111,3 +134,8 @@ sessions/
 # Local Maintenance Scripts
 remove-from-history.ps1
 scripts/local-*
+
+
+
+#text files
+*.txt
