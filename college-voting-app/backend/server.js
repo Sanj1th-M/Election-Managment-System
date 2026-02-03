@@ -238,7 +238,9 @@ app.use(productionErrorHandler);
 
 // Suppress console.log in production (security best practice)
 if (process.env.NODE_ENV === 'production') {
+  // eslint-disable-next-line no-console
   console.log = () => { };
+  // eslint-disable-next-line no-console
   console.info = () => { };
 }
 
@@ -251,26 +253,31 @@ const HOST = process.env.NODE_ENV === 'production'
   ? process.env.HOST || undefined  // Production: use specific host or platform default
   : '0.0.0.0';                      // Development: allow LAN access
 
-app.listen(PORT, HOST, () => {
-  if (process.env.NODE_ENV !== 'production') {
-    console.log('\n' + '='.repeat(50));
-    console.log('🎓 MODEL RESIDENTIAL POLYTECHNIC COLLEGE');
-    console.log('   Secure Voting System');
-    console.log('='.repeat(50));
-    console.log(`\n🚀 Server running on port ${PORT}`);
-    console.log(`📡 Network: ${HOST} (WiFi/LAN access enabled for testing)`);
-    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`🌍 Timezone: ${process.env.TZ} (IST UTC+5:30)`);
-    console.log(`🕒 Server time: ${logISTTime()}`);
-    console.log(`🔐 Admin route: /api/${process.env.ADMIN_ROUTE}`);
-    console.log(`🗳️  Voter route: /api/voter`);
-    console.log(`🔧 Setup route: /api/setup`);
-    console.log('\n' + '='.repeat(50) + '\n');
-  } else {
-    // Minimal production logging
-    console.error(`Server started on port ${PORT} [IST]`);
-  }
-});
+// Only start server if run directly (not if utilized as a module by tests)
+if (require.main === module) {
+  app.listen(PORT, HOST, () => {
+    if (process.env.NODE_ENV !== 'production') {
+      /* eslint-disable no-console */
+      console.log('\n' + '='.repeat(50));
+      console.log('🎓 MODEL RESIDENTIAL POLYTECHNIC COLLEGE');
+      console.log('   Secure Voting System');
+      console.log('='.repeat(50));
+      console.log(`\n🚀 Server running on port ${PORT}`);
+      console.log(`📡 Network: ${HOST} (WiFi/LAN access enabled for testing)`);
+      console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`🌍 Timezone: ${process.env.TZ} (IST UTC+5:30)`);
+      console.log(`🕒 Server time: ${logISTTime()}`);
+      console.log(`🔐 Admin route: /api/${process.env.ADMIN_ROUTE}`);
+      console.log(`🗳️  Voter route: /api/voter`);
+      console.log(`🔧 Setup route: /api/setup`);
+      console.log('\n' + '='.repeat(50) + '\n');
+      /* eslint-enable no-console */
+    } else {
+      // Minimal production logging
+      console.error(`Server started on port ${PORT} [IST]`);
+    }
+  });
+}
 
 // Graceful shutdown
 process.on('SIGTERM', () => {

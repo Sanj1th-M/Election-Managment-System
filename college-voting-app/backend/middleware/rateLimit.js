@@ -21,6 +21,15 @@ const loginLimiter = rateLimit({
     message: {
         error: 'Too many login attempts. Please try again after 15 minutes.'
     },
+    handler: (req, res, next) => {
+        // Bypass for tests to prevent false positives
+        if (process.env.NODE_ENV === 'test') {
+            return next();
+        }
+        res.status(429).json({
+            error: 'Too many login attempts. Please try again after 15 minutes.'
+        });
+    },
     standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
     legacyHeaders: false, // Disable `X-RateLimit-*` headers
     // Use registration number, username, or IP for tracking
@@ -34,6 +43,7 @@ const loginLimiter = rateLimit({
     skipFailedRequests: false,
     // Whitelist development IPs to prevent rate limiting during testing
     skip: (req) => {
+        if (process.env.NODE_ENV === 'test') return true;
         if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
             const ip = req.ip;
             // Allow localhost and local network (10.30.* subnet)
@@ -60,6 +70,7 @@ const apiLimiter = rateLimit({
     keyGenerator: (req) => req.ip,
     // Whitelist development IPs to prevent rate limiting during testing
     skip: (req) => {
+        if (process.env.NODE_ENV === 'test') return true;
         if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
             const ip = req.ip;
             // Allow localhost and local network (10.30.* subnet)
@@ -107,6 +118,7 @@ const voteLimiter = rateLimit({
     legacyHeaders: false,
     keyGenerator: (req) => req.ip,
     skip: (req) => {
+        if (process.env.NODE_ENV === 'test') return true;
         if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
             const ip = req.ip;
             // Allow localhost and local network (10.30.* subnet)

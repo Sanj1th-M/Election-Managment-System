@@ -14,6 +14,8 @@ const app = require('../server');
 describe('Security Tests - Vote Submission', () => {
     let voterCookie;
     let electionId;
+    let pos1Id, pos2Id;
+    let cand1Id, cand2Id;
 
     beforeAll(async () => {
         // Setup: Create test election and voter
@@ -25,27 +27,33 @@ describe('Security Tests - Vote Submission', () => {
 
         // Create test positions and candidates
         const pos1 = await pool.query(
-            'INSERT INTO Positions (title, description) VALUES ($1, $2) RETURNING id',
-            ['Test Chairman', 'Test position 1']
+            'INSERT INTO Positions (title) VALUES ($1) RETURNING id',
+            ['Test Chairman']
         );
-        const pos2 = await pool.query(
-            'INSERT INTO Positions (title, description) VALUES ($1, $2) RETURNING id',
-            ['Test Vice Chairman', 'Test position 2']
-        );
+        pos1Id = pos1.rows[0].id;
 
-        await pool.query(
-            'INSERT INTO Candidates (name, position_id, election_id, photo_url) VALUES ($1, $2, $3, $4)',
-            ['Candidate A', pos1.rows[0].id, electionId, 'test.jpg']
+        const pos2 = await pool.query(
+            'INSERT INTO Positions (title) VALUES ($1) RETURNING id',
+            ['Test Vice Chairman']
         );
-        await pool.query(
-            'INSERT INTO Candidates (name, position_id, election_id, photo_url) VALUES ($1, $2, $3, $4)',
-            ['Candidate B', pos2.rows[0].id, electionId, 'test.jpg']
+        pos2Id = pos2.rows[0].id;
+
+        const cand1 = await pool.query(
+            'INSERT INTO Candidates (name, position_id, election_id, photo_url) VALUES ($1, $2, $3, $4) RETURNING id',
+            ['Candidate A', pos1Id, electionId, 'test.jpg']
         );
+        cand1Id = cand1.rows[0].id;
+
+        const cand2 = await pool.query(
+            'INSERT INTO Candidates (name, position_id, election_id, photo_url) VALUES ($1, $2, $3, $4) RETURNING id',
+            ['Candidate B', pos2Id, electionId, 'test.jpg']
+        );
+        cand2Id = cand2.rows[0].id;
 
         // Create test voter
         const hashedPassword = await require('bcrypt').hash('password123', 10);
         await pool.query(
-            'INSERT INTO Voters (registration_number, password, name) VALUES ($1, $2, $3)',
+            'INSERT INTO Voters (registration_number, password_hash, name) VALUES ($1, $2, $3)',
             ['TEST001', hashedPassword, 'Test Voter']
         );
 
@@ -64,6 +72,7 @@ describe('Security Tests - Vote Submission', () => {
         await pool.query('DELETE FROM Candidates WHERE election_id = $1', [electionId]);
         await pool.query('DELETE FROM Elections WHERE id = $1', [electionId]);
         await pool.query('DELETE FROM Voters WHERE registration_number = $1', ['TEST001']);
+        await pool.query('DELETE FROM Positions WHERE id IN ($1, $2)', [pos1Id, pos2Id]);
         await pool.end();
     });
 
@@ -74,7 +83,7 @@ describe('Security Tests - Vote Submission', () => {
                 .set('Cookie', voterCookie)
                 .send({
                     votes: [
-                        { position_id: 'invalid', candidate_id: 1 }
+                        { position_id: 'invalid', candidate_id: cand1Id }
                     ]
                 });
 
@@ -88,7 +97,7 @@ describe('Security Tests - Vote Submission', () => {
                 .set('Cookie', voterCookie)
                 .send({
                     votes: [
-                        { position_id: -1, candidate_id: 1 }
+                        { position_id: -1, candidate_id: cand1Id }
                     ]
                 });
 
@@ -102,7 +111,7 @@ describe('Security Tests - Vote Submission', () => {
                 .set('Cookie', voterCookie)
                 .send({
                     votes: [
-                        { position_id: 0, candidate_id: 1 }
+                        { position_id: 0, candidate_id: cand1Id }
                     ]
                 });
 
@@ -115,8 +124,8 @@ describe('Security Tests - Vote Submission', () => {
                 .set('Cookie', voterCookie)
                 .send({
                     votes: [
-                        { position_id: \"1'; DROP TABLE Votes;--\", candidate_id: 1 }
-          ]
+                        { position_id: "1'; DROP TABLE Votes;--", candidate_id: cand1Id }
+                    ]
                 });
 
             expect(res.status).toBe(400);
@@ -128,8 +137,8 @@ describe('Security Tests - Vote Submission', () => {
             // Attempt to vote twice simultaneously
             const votePayload = {
                 votes: [
-                    { position_id: 1, candidate_id: 1 },
-                    { position_id: 2, candidate_id: 2 }
+                    { position_id: pos1Id, candidate_id: cand1Id },
+                    { position_id: pos2Id, candidate_id: cand2Id }
                 ]
             };
 
@@ -155,13 +164,21 @@ describe('Security Tests - Vote Submission', () => {
     });
 
     describe('Position Validation', () => {
+        beforeAll(async () => {
+            // Re-login to ensure valid session
+            const loginRes = await request(app)
+                .post('/api/voter/login')
+                .send({ registration_number: 'TEST001', password: 'password123' });
+            voterCookie = loginRes.headers['set-cookie'];
+        });
+
         test('Should reject votes for non-existent positions', async () => {
             const res = await request(app)
                 .post('/api/voter/vote')
                 .set('Cookie', voterCookie)
                 .send({
                     votes: [
-                        { position_id: 99999, candidate_id: 1 }
+                        { position_id: 99999, candidate_id: cand1Id }
                     ]
                 });
 
@@ -175,8 +192,8 @@ describe('Security Tests - Vote Submission', () => {
                 .set('Cookie', voterCookie)
                 .send({
                     votes: [
-                        { position_id: 1, candidate_id: 1 },
-                        { position_id: 1, candidate_id: 2 } // Same position twice
+                        { position_id: pos1Id, candidate_id: cand1Id },
+                        { position_id: pos1Id, candidate_id: cand2Id } // Same position twice
                     ]
                 });
 

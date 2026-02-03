@@ -29,7 +29,7 @@ router.post(
   '/login',
   loginLimiter,
   asyncHandler(async (req, res) => {
-    console.log('[DEBUG] Login request received:', req.body);
+    // console.log('[DEBUG] Login request received:', req.body);
     const { registration_number, password } = req.body;
 
     if (!registration_number || !password) {
@@ -291,7 +291,7 @@ router.post(
 
     // Security: Never log sensitive voter data in production
     if (process.env.NODE_ENV === 'development') {
-      console.log('[VOTE SUBMISSION DEBUG] Vote count:', votes?.length);
+      // console.log('[VOTE SUBMISSION DEBUG] Vote count:', votes?.length);
     }
 
     // SECURITY FIX #1: Strict input validation
@@ -330,8 +330,6 @@ router.post(
         throw new Error('Voter not found');
       }
 
-      const voterStatus = voterResult.rows[0].status;
-
       // 2. Get active election
       const electionResult = await client.query(
         'SELECT * FROM Elections WHERE is_active = TRUE LIMIT 1'
@@ -367,7 +365,7 @@ router.post(
 
       // SECURITY FIX #3: Atomic voter status check and update (prevents race condition)
       const statusUpdate = await client.query(
-        'UPDATE Voters SET status = $1 WHERE registration_number = $2 AND status != $1 AND status != $3 RETURNING id',
+        'UPDATE Voters SET status = $1 WHERE registration_number = $2 AND status != $1 AND status != $3',
         ['Processing', voterRegNumber, 'Processing']
       );
 
@@ -386,9 +384,9 @@ router.post(
         // Check if it's a unique constraint violation
         if (insertError.code === '23505') { // PostgreSQL unique violation code
           if (process.env.NODE_ENV === 'development') {
-            console.log(
-              `[DEBUG] Blocked vote for voter ${voterRegNumber} - already voted in election ${election.id}`
-            );
+            // console.log(
+            //   `[DEBUG] Blocked vote for voter ${voterRegNumber} - already voted in election ${election.id}`
+            // );
           }
           throw new Error('You have already participated in this election');
         }
@@ -471,7 +469,7 @@ router.post(
           'UPDATE Voters SET status = $1 WHERE registration_number = $2 AND status = $3',
           ['Failed', voterRegNumber, 'Processing']
         );
-      } catch (updateError) {
+      } catch {
         // Ignore update errors during rollback
       }
 
