@@ -154,7 +154,6 @@ const VoterDashboard = () => {
     if (currentTab === 'results' && !liveMetrics.electionActive) {
       fetchElectionResults();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTab, liveMetrics.electionActive]);
 
   const fetchVoterStatus = async () => {
@@ -228,7 +227,7 @@ const VoterDashboard = () => {
     try {
       const res = await api.get('/voter/candidates');
       setCandidates(res.data);
-    } catch (err) {
+    } catch {
       console.error('Candidate Fetch Failed');
     }
   };
@@ -351,7 +350,7 @@ const VoterDashboard = () => {
   const handleLogout = async () => {
     try {
       await api.post('/voter/logout');
-    } catch (err) {
+    } catch {
       // Ignore logout errors
     } finally {
       navigate('/');
@@ -759,7 +758,7 @@ const VoterDashboard = () => {
                   Retrieving Official Results...
                 </p>
               </div>
-            ) : resultsError ? (
+            ) : resultsError && resultsError !== 'No election started' ? (
               <div className="p-12 rounded-[40px] border border-red-500/20 bg-red-500/5 text-center">
                 <div className="w-16 h-16 bg-red-500/10 rounded-3xl flex items-center justify-center mx-auto mb-6 text-red-500">
                   <AlertCircle size={32} />

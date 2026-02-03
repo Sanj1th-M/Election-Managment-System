@@ -608,6 +608,15 @@ router.get(
       }
     }
 
+    // Check if any elections exist at all
+    const electionsExistCheck = await pool.query('SELECT id FROM Elections LIMIT 1');
+
+    if (electionsExistCheck.rows.length === 0) {
+      return res.status(404).json({
+        error: 'No election started',
+      });
+    }
+
     // Check if there's an active election
     const activeCheck = await pool.query('SELECT id, name FROM Elections WHERE is_active = TRUE');
 
@@ -624,7 +633,7 @@ router.get(
 
     if (endedElectionCheck.rows.length === 0) {
       return res.status(403).json({
-        error: 'Cannot view results while election is active',
+        error: 'No election has ended yet',
       });
     }
 
