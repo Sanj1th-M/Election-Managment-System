@@ -9,8 +9,8 @@
     "test": "jest --coverage",
     "test:verbose": "jest --coverage --verbose",
     "audit": "npm audit --production",
-    "lint": "eslint . --ext .js",
-    "lint:fix": "eslint . --ext .js --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{js,json}\""
   },
   "keywords": [

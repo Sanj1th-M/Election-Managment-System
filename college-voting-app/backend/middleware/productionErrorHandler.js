@@ -21,7 +21,7 @@
  * - Returns detailed error information
  * - Includes stack traces for debugging
  */
-const productionErrorHandler = (err, req, res, next) => {
+const productionErrorHandler = (err, req, res, _next) => {
     // Log the full error server-side (always)
     console.error('Error occurred:', {
         timestamp: new Date().toISOString(),

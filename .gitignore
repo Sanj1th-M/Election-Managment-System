@@ -93,22 +93,64 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # =====================================================
-# Development Artifacts
+# Development Artifacts & Security
 # =====================================================
 *.json
 !package.json
 !package-lock.json
-!.eslintrc.json
-!.prettierrc.json
+!**/.eslintrc.json
+!**/.eslintrc.js
+!**/.eslintrc.mjs
+!**/.prettierrc.json
+!**/.prettierrc.js
 *.md
 !README.md
 !SECURITY.md
 !CONTRIBUTING.md
+!**/walkthrough.md
+!**/task.md
+!**/implementation_plan.md
 *.txt
 *.ps1
 *.log*
-lint-*.json
+
+# Lint reports (all locations)
+lint-frontend.json
+lint-backend.json
+lint_results*.txt
+lint_error.log
+lint*.txt
+lint*.log
+*_lint.txt
+*_lint*.txt
+lint_output*.txt
+lint_full*.txt
 scan-output.txt
+frontend_audit.log
+error.log
+
+# Test outputs
+test_output*.txt
+test_results*.json
+
+# Debug/Inspection scripts (Full Paths)
+**/check_ballot_json.js
+**/check_photos.js
+**/check_schema.js
+**/create_test_voter.js
+**/debug_candidate_photos.js
+**/debug_voting_data.js
+**/inspect_all_elec.js
+**/inspect_condensed.js
+**/inspect_db.js
+**/inspect_db_v2.js
+**/inspect_mapping.js
+**/inspect_raw.js
+**/simulate_frontend_logic.js
+**/verify_error_handler.js
+**/inspect_hooks.mjs
+**/inspect_plugin.mjs
+
 SECURITY_REPORT_*.md
 restart-servers.ps1
 remove-from-history.ps1

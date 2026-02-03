@@ -10,7 +10,7 @@
  * Sanitizes errors before sending to client
  * Hides stack traces in production
  */
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, req, res, _next) => {
     // Log error for debugging (only in development)
     if (process.env.NODE_ENV !== 'production') {
         console.error('Error:', err);

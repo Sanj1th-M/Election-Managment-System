@@ -25,7 +25,7 @@ const PublicRoute = ({ children }) => {
             // Call status endpoint to verify authentication
             await api.get('/voter/status');
             setIsAuthenticated(true);
-        } catch (error) {
+        } catch {
             // If 401 or any error, user is not authenticated
             setIsAuthenticated(false);
         } finally {

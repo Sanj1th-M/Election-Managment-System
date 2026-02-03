@@ -54,7 +54,7 @@ const validateFileType = async (buffer) => {
         // Check magic numbers match allowed types
         const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         return allowedTypes.includes(fileType.mime);
-    } catch (error) {
+    } catch {
         return false;
     }
 };
@@ -124,7 +124,7 @@ const processImage = async (req, res, next) => {
 /**
  * No-op helper for backward compatibility/refactoring ease
  */
-const deleteFile = async (filename) => {
+const deleteFile = async (_filename) => {
     // No file to delete in DB storage mode
     return Promise.resolve();
 };

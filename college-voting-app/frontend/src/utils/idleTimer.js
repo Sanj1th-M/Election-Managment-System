@@ -5,7 +5,7 @@
  * =====================================================
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 
 const IDLE_TIMEOUT = 15 * 60 * 1000; // 15 minutes in milliseconds
 
@@ -16,7 +16,7 @@ const IDLE_TIMEOUT = 15 * 60 * 1000; // 15 minutes in milliseconds
 export const useIdleTimer = (onIdle) => {
     const timeoutRef = useRef(null);
 
-    const resetTimer = () => {
+    const resetTimer = useCallback(() => {
         // Clear existing timeout
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
@@ -26,7 +26,7 @@ export const useIdleTimer = (onIdle) => {
         timeoutRef.current = setTimeout(() => {
             onIdle();
         }, IDLE_TIMEOUT);
-    };
+    }, [onIdle]);
 
     useEffect(() => {
         // Events that indicate user activity
@@ -57,5 +57,5 @@ export const useIdleTimer = (onIdle) => {
                 clearTimeout(timeoutRef.current);
             }
         };
-    }, [onIdle]);
+    }, [resetTimer]);
 };

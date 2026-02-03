@@ -17,21 +17,21 @@ const ActiveElection = () => {
     const [error, setError] = useState('');
 
     useEffect(() => {
-        fetchVoterStatus();
-    }, []);
+        const fetchVoterStatus = async () => {
+            setLoading(true);
+            try {
+                const response = await api.get('/voter/status');
+                setVoterStatus(response.data);
+            } catch {
+                setError('Failed to fetch dashboard data. Please log in again.');
+                navigate('/');
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    const fetchVoterStatus = async () => {
-        setLoading(true);
-        try {
-            const response = await api.get('/voter/status');
-            setVoterStatus(response.data);
-        } catch (err) {
-            setError('Failed to fetch dashboard data. Please log in again.');
-            navigate('/');
-        } finally {
-            setLoading(false);
-        }
-    };
+        fetchVoterStatus();
+    }, [navigate]);
 
     const handleEnterVotingBooth = () => {
         navigate('/vote');

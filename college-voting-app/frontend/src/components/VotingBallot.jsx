@@ -98,7 +98,7 @@ const VotingBallot = () => {
     const handleLogout = async () => {
         try {
             await api.post('/voter/logout');
-        } catch (err) {
+        } catch {
             // Ignore logout errors
         } finally {
             navigate('/');

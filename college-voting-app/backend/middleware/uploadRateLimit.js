@@ -23,7 +23,7 @@ const uploadLimiter = rateLimit({
     standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
     legacyHeaders: false, // Disable `X-RateLimit-*` headers
     // Use IP from X-Forwarded-For if behind proxy
-    skip: (req) => {
+    skip: (_req) => {
         // Skip rate limiting in development if needed
         return process.env.NODE_ENV === 'development' && process.env.DISABLE_UPLOAD_RATELIMIT === 'true';
     }

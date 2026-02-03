@@ -43,7 +43,7 @@ const Login = () => {
       // If we get a successful response, user is logged in
       setIsLoggedIn(true);
       setVoterStatus(response.data);
-    } catch (err) {
+    } catch {
       // Not logged in or session expired
       setIsLoggedIn(false);
       setVoterStatus(null);

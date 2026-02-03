@@ -43,8 +43,8 @@ exports.addVoter = async (req, res) => {
 
     try {
         await pool.query(
-            'INSERT INTO Voters (registration_number, password_hash) VALUES ($1, $2)',
-            [registration_number, password_hash]
+            'INSERT INTO Voters (registration_number, password_hash, name) VALUES ($1, $2, $3)',
+            [registration_number, password_hash, req.body.name || 'Student']
         );
 
         await logAudit(req.adminUser, `Added voter: ${registration_number}`);
