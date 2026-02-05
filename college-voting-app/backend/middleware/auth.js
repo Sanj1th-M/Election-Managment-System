@@ -9,8 +9,9 @@
  * Verify Admin Authentication
  * Used to protect all admin routes
  * Includes null-safety checks to prevent crashes
+ * SECURITY: Re-validates role from database to prevent session forgery
  */
-const verifyAdmin = (req, res, next) => {
+const verifyAdmin = async (req, res, next) => {
   // Null-safety: Check session exists before accessing properties
   if (!req.session || !req.session.user) {
     return res.status(401).json({
@@ -18,21 +19,52 @@ const verifyAdmin = (req, res, next) => {
     });
   }
 
-  // Role-based access control
-  if (req.session.user.role !== 'admin') {
-    return res.status(403).json({
-      error: 'Access denied: Admin privileges required',
+  // SECURITY FIX: Re-validate role from database instead of trusting session
+  // This prevents privilege escalation via forged session cookies
+  try {
+    const pool = require('../config/db');
+    const roleCheck = await pool.query(
+      'SELECT role FROM Admins WHERE id = $1',
+      [req.session.user.id]
+    );
+
+    // Check if user exists in database and has admin role
+    if (roleCheck.rows.length === 0 || roleCheck.rows[0].role !== 'admin') {
+      // Log security event for monitoring
+      console.error(
+        `[SECURITY] Invalid admin session detected for user ID ${req.session.user.id}. ` +
+        `Session role: ${req.session.user.role}, DB role: ${roleCheck.rows[0]?.role || 'USER_NOT_FOUND'}. ` +
+        `Session destroyed.`
+      );
+
+      // Destroy compromised session immediately
+      return req.session.destroy(() => {
+        res.status(401).json({
+          error: 'Session invalid. Please log in again.',
+          reauth: true,
+        });
+      });
+    }
+
+    // Attach admin info to request for downstream use
+    req.adminUser = req.session.user.username;
+    req.user = {
+      id: req.session.user.id,
+      username: req.session.user.username,
+      role: roleCheck.rows[0].role, // Use role from database, not session
+    };
+
+    next();
+  } catch (error) {
+    // Log error for debugging
+    console.error('[SECURITY] Database verification error during admin auth:', error.message);
+
+    // Fail securely - deny access on any error
+    // Don't reveal internal error details to client
+    res.status(500).json({
+      error: 'Authentication verification failed. Please try again.'
     });
   }
-
-  // Attach admin info to request for downstream use
-  req.adminUser = req.session.user.username;
-  req.user = {
-    id: req.session.user.id,
-    username: req.session.user.username,
-    role: req.session.user.role,
-  };
-  next();
 };
 
 /**
@@ -67,13 +99,12 @@ const verifyVoter = async (req, res, next) => {
     const lastPasswordChange = result.rows[0].last_password_change;
 
     // 3. Security Rule: Invalidate sessions created BEFORE the last password change
-    // We use a small buffer (1s) to account for database/server clock slight variations
-    // during the password reset process itself
+    // SECURITY FIX: Immediate invalidation (no grace period) prevents race condition attacks
     if (lastPasswordChange && login_timestamp) {
       const changeTime = new Date(lastPasswordChange).getTime();
       const sessionTime = new Date(login_timestamp).getTime();
 
-      if (changeTime > sessionTime + 1000) {
+      if (changeTime > sessionTime) {
         console.log(
           `[AUTH] Session invalidated for voter ${registration_number} due to password change.`
         );

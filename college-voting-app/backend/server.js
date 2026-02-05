@@ -71,6 +71,24 @@ for (const envVar of requiredEnvVars) {
 
     process.exit(1);
   }
+
+  // SECURITY FIX: Validate SESSION_SECRET minimum length
+  if (envVar === 'SESSION_SECRET') {
+    if (process.env.SESSION_SECRET.length < 32) {
+      console.error('\n' + '='.repeat(60));
+      console.error('🔴 CRITICAL SECURITY ERROR - SESSION_SECRET TOO SHORT');
+      console.error('='.repeat(60));
+      console.error('SESSION_SECRET must be at least 32 characters long.');
+      console.error(`Current length: ${process.env.SESSION_SECRET.length} characters`);
+      console.error('\nTo fix:');
+      console.error('  Generate a new secure secret (64+ characters recommended):');
+      console.error(
+        "  node -e \"console.log(require('crypto').randomBytes(64).toString('hex'))\""
+      );
+      console.error('='.repeat(60) + '\n');
+      process.exit(1);
+    }
+  }
 }
 
 // Initialize Express app
@@ -154,6 +172,8 @@ app.use(
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    // SECURITY FIX: Explicit proxy trust for production deployments behind Nginx/load balancers
+    proxy: true, // Trust first proxy (critical for secure cookies in production)
     cookie: {
       secure: process.env.NODE_ENV === 'production', // HTTPS only in production
       httpOnly: true, // Prevent XSS (Essential)

@@ -58,22 +58,38 @@ router.post(
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    // Set session using strict RBAC schema
-    req.session.user = {
-      id: admin.id,
-      username: admin.username,
-      role: admin.role,
-    };
+    // SECURITY FIX: Regenerate session to prevent session fixation attacks
+    req.session.regenerate((err) => {
+      if (err) {
+        console.error('Session regeneration failed:', err);
+        return res.status(500).json({ error: 'Login failed' });
+      }
 
-    // Log audit
-    await logAudit(username, 'Admin login');
-
-    res.json({
-      message: 'Login successful',
-      admin: {
+      // Set session using strict RBAC schema
+      req.session.user = {
+        id: admin.id,
         username: admin.username,
         role: admin.role,
-      },
+      };
+
+      // Save session before sending response
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error('Session save failed:', saveErr);
+          return res.status(500).json({ error: 'Login failed' });
+        }
+
+        // Log audit
+        logAudit(username, 'Admin login');
+
+        res.json({
+          message: 'Login successful',
+          admin: {
+            username: admin.username,
+            role: admin.role,
+          },
+        });
+      });
     });
   })
 );
@@ -659,16 +675,27 @@ router.get(
 
 /**
  * GET /api/admin/audit-logs
- * Get audit logs
+ * Get audit logs with pagination
+ * SECURITY FIX: Strict integer validation to prevent injection
  */
 router.get(
   '/audit-logs',
   asyncHandler(async (req, res) => {
-    const limit = parseInt(req.query.limit) || 100;
+    // SECURITY FIX: Strict integer validation for pagination
+    // Prevents SQL injection and integer overflow attacks
+    let limit = parseInt(req.query.limit, 10);
 
-    const result = await pool.query('SELECT * FROM Audit_Logs ORDER BY timestamp DESC LIMIT $1', [
-      limit,
-    ]);
+    // Validate limit is a positive integer within safe range
+    // Use strict checks to prevent NaN, Infinity, or malicious values
+    if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+      limit = 100; // Safe default
+    }
+
+    // Query uses parameterized statement (already safe from SQL injection)
+    const result = await pool.query(
+      'SELECT * FROM Audit_Logs ORDER BY timestamp DESC LIMIT $1',
+      [limit]
+    );
 
     res.json(result.rows);
   })

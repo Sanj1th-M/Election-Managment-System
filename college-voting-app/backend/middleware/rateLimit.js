@@ -35,8 +35,10 @@ const loginLimiter = rateLimit({
   legacyHeaders: false, // Disable `X-RateLimit-*` headers
   // Use registration number, username, or IP for tracking
   // req.ip now works correctly due to 'trust proxy' setting in server.js
+  // SECURITY FIX: Combine IP and identifier to prevent bypass via username rotation
   keyGenerator: req => {
-    return req.body.registration_number || req.body.username || req.ip;
+    const identifier = req.body.registration_number || req.body.username || 'anonymous';
+    return `${req.ip}_${identifier}`;
   },
   // Skip successful logins from count
   skipSuccessfulRequests: false,

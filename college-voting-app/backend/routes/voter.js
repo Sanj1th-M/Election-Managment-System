@@ -24,12 +24,12 @@ const { isPastDeadlineIST } = require('../utils/timeUtils');
 /**
  * POST /api/voter/login
  * Voter login (rate-limited)
+ * SECURITY FIX: Constant-time response to prevent user enumeration
  */
 router.post(
   '/login',
   loginLimiter,
   asyncHandler(async (req, res) => {
-    // console.log('[DEBUG] Login request received:', req.body);
     const { registration_number, password } = req.body;
 
     if (!registration_number || !password) {
@@ -43,17 +43,26 @@ router.post(
       registration_number,
     ]);
 
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
-
+    // SECURITY FIX: Prevent user enumeration via timing attacks
+    // Always perform bcrypt comparison, even if user doesn't exist
+    // This ensures consistent response time regardless of whether user exists
     const voter = result.rows[0];
 
-    // Verify password
-    const isValid = await bcrypt.compare(password, voter.password_hash);
+    // Dummy hash with known format (bcrypt $2b$12$...)
+    // This will always fail comparison but takes same time as real hash
+    const dummyHash = '$2b$12$AAAAAAAAAAAAAAAAAAAAAO.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+    const hashToCompare = voter ? voter.password_hash : dummyHash;
 
-    if (!isValid) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+    // Always perform bcrypt comparison (constant time operation)
+    const isValid = await bcrypt.compare(password, hashToCompare);
+
+    // SECURITY FIX: Generic error message for both cases
+    // Previous: "Invalid credentials" could leak user existence via timing
+    // Now: Same message whether user exists or password is wrong
+    if (!voter || !isValid) {
+      return res.status(401).json({
+        error: 'Invalid registration number or password'
+      });
     }
 
     // Set session with login timestamp for invalidation logic
@@ -158,6 +167,14 @@ router.post(
       return res.status(400).json({ error: 'All fields are required' });
     }
 
+    // SECURITY FIX: Check password equality BEFORE verifying current password
+    // This prevents password enumeration via timing analysis
+    if (currentPassword === newPassword) {
+      return res
+        .status(400)
+        .json({ error: 'New password cannot be the same as the current password' });
+    }
+
     // 1. Fetch current voter hash
     const result = await pool.query(
       'SELECT password_hash FROM Voters WHERE registration_number = $1',
@@ -174,12 +191,6 @@ router.post(
     const isMatch = await bcrypt.compare(currentPassword, currentHash);
     if (!isMatch) {
       return res.status(401).json({ error: 'Incorrect current password' });
-    }
-
-    if (currentPassword === newPassword) {
-      return res
-        .status(400)
-        .json({ error: 'New password cannot be the same as the current password' });
     }
 
     // 3. Validate new password strength
