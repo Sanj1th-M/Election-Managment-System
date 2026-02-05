@@ -38,8 +38,17 @@ router.post(
     // Security Rule: Require a SETUP_KEY from environment to prevent unauthorized initial setup
     // This prevents automated bots from claiming the admin account if the server is exposed
     // before the legitimate owner can perform the setup.
+
+    // SECURITY FIX: Fail securely if SETUP_KEY is not configured
+    if (!process.env.SETUP_KEY || process.env.SETUP_KEY.trim() === '') {
+      return res.status(500).json({
+        error:
+          'Server misconfiguration: SETUP_KEY must be defined in environment variables for security.',
+      });
+    }
+
     const setupKey = req.headers['x-setup-key'] || req.body.setupKey;
-    if (process.env.SETUP_KEY && setupKey !== process.env.SETUP_KEY) {
+    if (setupKey !== process.env.SETUP_KEY) {
       return res.status(403).json({
         error:
           'Unauthorized: Invalid or missing Setup Key. Please provide the key defined in your server configuration.',
@@ -58,6 +67,7 @@ router.post(
     const password_hash = await bcrypt.hash(password, 12);
 
     // Create admin
+    // Role hardcoded for initial setup - all first-time admins get 'admin' role
     await pool.query('INSERT INTO Admins (username, password_hash, role) VALUES ($1, $2, $3)', [
       username,
       password_hash,

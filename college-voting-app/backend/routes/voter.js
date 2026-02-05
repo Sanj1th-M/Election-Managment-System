@@ -306,8 +306,12 @@ router.post(
       const positionId = parseInt(vote.position_id, 10);
       const candidateId = parseInt(vote.candidate_id, 10);
 
-      if (!Number.isInteger(positionId) || positionId <= 0 ||
-        !Number.isInteger(candidateId) || candidateId <= 0) {
+      if (
+        !Number.isInteger(positionId) ||
+        positionId <= 0 ||
+        !Number.isInteger(candidateId) ||
+        candidateId <= 0
+      ) {
         return res.status(400).json({
           error: 'Invalid vote format: IDs must be positive integers',
         });
@@ -382,7 +386,8 @@ router.post(
         );
       } catch (insertError) {
         // Check if it's a unique constraint violation
-        if (insertError.code === '23505') { // PostgreSQL unique violation code
+        if (insertError.code === '23505') {
+          // PostgreSQL unique violation code
           if (process.env.NODE_ENV === 'development') {
             // console.log(
             //   `[DEBUG] Blocked vote for voter ${voterRegNumber} - already voted in election ${election.id}`
@@ -399,11 +404,7 @@ router.post(
         throw new Error('Election has ended');
       }
 
-      // 4. Update voter status to Processing
-      await client.query('UPDATE Voters SET status = $1 WHERE registration_number = $2', [
-        'Processing',
-        voterRegNumber,
-      ]);
+      // SECURITY FIX: Redundant status update removed - already set atomically at line 367-374
 
       // 5. Insert votes (ANONYMOUS - no voter_id)
       // Use validated integer IDs from input validation
@@ -439,26 +440,44 @@ router.post(
       // COMMIT TRANSACTION
       await client.query('COMMIT');
 
-      // SECURITY FIX #5: Regenerate session ID to prevent session fixation
-      // Don't destroy immediately - allow confirmation viewing, but refresh the session ID
+      // SECURITY FIX: Regenerate session ID to prevent session fixation
+      // Response is sent AFTER session is regenerated and saved to prevent race condition
       if (req.session) {
         const oldSessionData = { ...req.session };
-        req.session.regenerate((err) => {
-          if (err) {
-            console.error('Session regeneration failed:', err);
-          } else {
-            // Restore session data after regeneration
-            Object.assign(req.session, oldSessionData);
-            req.session.hasVoted = true;
-            req.session.votedAt = new Date();
+        req.session.regenerate(regenerateErr => {
+          if (regenerateErr) {
+            console.error('Session regeneration failed:', regenerateErr);
+            // Still send success - vote was committed, only session refresh failed
+            return res.json({
+              message: 'Vote submitted successfully',
+              voted: true,
+            });
           }
+
+          // Restore session data after regeneration
+          Object.assign(req.session, oldSessionData);
+          req.session.hasVoted = true;
+          req.session.votedAt = new Date();
+
+          // Save session before sending response to prevent race condition
+          req.session.save(saveErr => {
+            if (saveErr) {
+              console.error('Session save failed:', saveErr);
+            }
+            // Send success response after session is persisted
+            res.json({
+              message: 'Vote submitted successfully',
+              voted: true,
+            });
+          });
+        });
+      } else {
+        // No session to regenerate, send response immediately
+        res.json({
+          message: 'Vote submitted successfully',
+          voted: true,
         });
       }
-
-      res.json({
-        message: 'Vote submitted successfully',
-        voted: true,
-      });
     } catch (error) {
       // ROLLBACK on error
       await client.query('ROLLBACK');
