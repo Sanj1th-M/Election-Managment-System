@@ -24,3 +24,17 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
+
+  - type: static
+    name: mrpc-voting-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    publishDir: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: mrpc-voting-backend
+          property: url
+      - key: VITE_ADMIN_ROUTE
+        sync: false

@@ -178,7 +178,7 @@ app.use(
       secure: process.env.NODE_ENV === 'production', // HTTPS only in production
       httpOnly: true, // Prevent XSS (Essential)
       maxAge: parseInt(process.env.SESSION_TIMEOUT || 900000), // 15 minutes default
-      sameSite: 'strict', // CSRF protection (Essential)
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax', // Lax for dev mobile access
       path: '/',
     },
     name: 'sessionId', // Custom name (hide default 'connect.sid')

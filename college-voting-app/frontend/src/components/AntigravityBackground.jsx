@@ -6,11 +6,11 @@ class Particle {
     this.y = y;
     this.baseX = x;
     this.baseY = y;
-    this.size = Math.random() * 3 + 1;
-    this.density = Math.random() * 1.5 + 0.5;
     this.variant = variant;
 
     if (variant === 'nebula') {
+      this.size = Math.random() * 3 + 1;
+      this.density = Math.random() * 1.5 + 0.5;
       const blueColors = ['#3B82F6', '#60A5FA', '#93C5FD', '#1D4ED8'];
       const redColors = ['#EF4444', '#F87171', '#FCA5A5', '#991B1B'];
       const colors = color === 'red' ? redColors : blueColors;
@@ -20,12 +20,23 @@ class Particle {
       this.alpha = this.baseAlpha;
       this.velX = (Math.random() - 0.5) * 0.5;
       this.velY = (Math.random() - 0.5) * 0.5;
+    } else if (variant === 'digital') {
+      // Digital Squares
+      this.size = Math.random() * 30 + 5; // Varying size: larger blocks
+      this.color = '#ffffff';
+      this.baseAlpha = Math.random() * 0.15 + 0.02; // Very subtle to distinct
+      this.alpha = this.baseAlpha;
+      this.velX = (Math.random() - 0.5) * 0.2; // Slow drift
+      this.alpha = this.baseAlpha;
+      this.velX = (Math.random() - 0.5) * 0.2; // Slow drift
+      this.velY = (Math.random() - 0.5) * 0.2;
+      this.isOutline = Math.random() > 0.5; // 50% chance of being an outline
     } else {
       // Classic
-      this.color = '#ffffff';
       this.size = Math.random() * 2 + 1;
       this.density = Math.random() * 30 + 1;
-      this.alpha = 0.8; // Static alpha for classic
+      this.color = '#ffffff';
+      this.alpha = 0.8;
     }
   }
 
@@ -35,30 +46,43 @@ class Particle {
       ctx.fillStyle = this.color;
       ctx.shadowBlur = 15;
       ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (this.variant === 'digital') {
+      // Draw Square (Mixed Styles)
+      ctx.globalAlpha = this.alpha;
+
+      if (this.isOutline) {
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(this.x, this.y, this.size, this.size);
+      } else {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+      }
+
+      ctx.shadowBlur = 0;
     } else {
       // Classic
-      ctx.fillStyle = this.color;
       ctx.globalAlpha = 1;
+      ctx.fillStyle = this.color;
       ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
     }
 
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.fill();
-
-    // Reset
+    // Reset global alpha and shadow
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
   }
 
   update(mouse, canvasWidth, canvasHeight) {
-    const dx = mouse.x - this.x;
-    const dy = mouse.y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (this.variant === 'nebula') {
-      // NEBULA LOGIC (Attract & Drift)
+    if (this.variant === 'nebula' || this.variant === 'digital') {
+      // Drift logic
       this.x += this.velX;
       this.y += this.velY;
 
@@ -68,22 +92,38 @@ class Particle {
       if (this.y < 0) this.y = canvasHeight;
       if (this.y > canvasHeight) this.y = 0;
 
-      if (distance < mouse.radius) {
-        const forceDirectionX = dx / distance;
-        const forceDirectionY = dy / distance;
-        const maxDistance = mouse.radius;
-        const force = (maxDistance - distance) / maxDistance;
-        const directionX = forceDirectionX * force * 2;
-        const directionY = forceDirectionY * force * 2;
-
-        this.x += directionX;
-        this.y += directionY;
-        if (this.alpha < 1) this.alpha += 0.1;
-      } else {
-        if (this.alpha > this.baseAlpha) this.alpha -= 0.02;
+      // Interaction for digital (optional subtle reaction)
+      if (this.variant === 'digital') {
+        // Maybe just simple drift, or subtle flicker?
+        // Let's keep it simple drift for now to match "background effect"
       }
+
+      // Nebula interaction
+      if (this.variant === 'nebula') {
+        const dx = mouse.x - this.x;
+        const dy = mouse.y - this.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < mouse.radius) {
+          const forceDirectionX = dx / distance;
+          const forceDirectionY = dy / distance;
+          const maxDistance = mouse.radius;
+          const force = (maxDistance - distance) / maxDistance;
+          const directionX = forceDirectionX * force * 2;
+          const directionY = forceDirectionY * force * 2;
+
+          this.x += directionX;
+          this.y += directionY;
+          if (this.alpha < 1) this.alpha += 0.1;
+        } else {
+          if (this.alpha > this.baseAlpha) this.alpha -= 0.02;
+        }
+      }
+
     } else {
       // CLASSIC LOGIC (Repel & Return)
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
       const forceDirectionX = dx / distance;
       const forceDirectionY = dy / distance;
       const maxDistance = mouse.radius;
@@ -135,10 +175,13 @@ const AntigravityBackground = ({ variant = 'classic', color = 'blue' }) => {
 
     const init = () => {
       particlesArray = [];
-      const numberOfParticles =
-        (canvas.width * canvas.height) / (variant === 'nebula' ? 12000 : 9000);
+      let particleCount;
 
-      for (let i = 0; i < numberOfParticles; i++) {
+      if (variant === 'nebula') particleCount = (canvas.width * canvas.height) / 12000;
+      else if (variant === 'digital') particleCount = (canvas.width * canvas.height) / 6700; // Decreased count by ~10% (from 6000)
+      else particleCount = (canvas.width * canvas.height) / 9000;
+
+      for (let i = 0; i < particleCount; i++) {
         const x = Math.random() * canvas.width;
         const y = Math.random() * canvas.height;
         particlesArray.push(new Particle(x, y, variant, color));
@@ -146,12 +189,19 @@ const AntigravityBackground = ({ variant = 'classic', color = 'blue' }) => {
     };
 
     const animate = () => {
-      if (variant === 'nebula') {
-        // Trails
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (variant === 'nebula' || variant === 'digital') {
+        // Trails or Clear? Digital should probably be clear to avoid mess, or maybe very faint trail?
+        // Let's stick to clear for digital for "clean" look, or faint trail if we want "screen burn" effect.
+        // User asked for "clean, modern". Clear is safer.
+        if (variant === 'nebula') {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          // Digital - clear completely
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
       } else {
-        // Clean clear
+        // Classic - clear
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
 
@@ -178,13 +228,13 @@ const AntigravityBackground = ({ variant = 'classic', color = 'blue' }) => {
       window.removeEventListener('mousemove', handleMouseMove);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [variant, color]); // Re-run effect when variant or color changes
+  }, [variant, color]);
 
   return (
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      style={{ background: variant === 'nebula' ? '#000000' : 'transparent' }}
+      style={{ background: variant === 'nebula' || variant === 'digital' ? '#000000' : 'transparent' }}
     />
   );
 };

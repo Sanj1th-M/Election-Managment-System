@@ -65,20 +65,28 @@ router.post(
       });
     }
 
-    // Set session with login timestamp for invalidation logic
-    req.session.voter = {
-      registration_number: voter.registration_number,
-      status: voter.status,
-      login_timestamp: new Date().toISOString(),
-    };
+    // SECURITY FIX: Regenerate session to prevent session fixation
+    req.session.regenerate((err) => {
+      if (err) {
+        console.error('Session regeneration failed:', err);
+        return res.status(500).json({ error: 'Login failed' });
+      }
 
-    res.json({
-      message: 'Login successful',
-      voter: {
+      // Set session with login timestamp for invalidation logic
+      req.session.voter = {
         registration_number: voter.registration_number,
         status: voter.status,
-        name: voter.name, // Include name
-      },
+        login_timestamp: new Date().toISOString(),
+      };
+
+      res.json({
+        message: 'Login successful',
+        voter: {
+          registration_number: voter.registration_number,
+          status: voter.status,
+          name: voter.name, // Include name
+        },
+      });
     });
   })
 );

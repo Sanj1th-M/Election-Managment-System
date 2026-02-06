@@ -128,21 +128,20 @@ const AdminDashboard = () => {
   // Login Screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-        <AntigravityBackground variant="classic" />
+      <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-black font-['Inter']">
+        <AntigravityBackground variant="digital" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-[92%] mx-auto max-w-[400px] relative z-10"
+          className="w-full max-w-[550px] relative z-10 mb-24 md:mb-0"
         >
-          <div className="text-center mb-8">
-            <h1 className="text-4xl mb-2 text-chrome font-audiowide">ADMIN PORTAL</h1>
-            <p className="text-zinc-400">MRPC VOTING SYSTEM</p>
-          </div>
 
-          <div className="glass-card p-8">
-            <h2 className="text-2xl font-bold mb-6 font-audiowide text-center uppercase text-chrome">
-              Admin Login
+          <div className="w-full p-[70px_40px_90px] rounded-[24px] bg-black/40 border border-white/10 shadow-2xl relative">
+            <h1 className="text-3xl mb-2 font-audiowide text-center uppercase text-chrome">
+              VOTING SYSTEM
+            </h1>
+            <h2 className="text-center text-zinc-500 font-bold tracking-widest uppercase text-sm mb-8">
+              ADMIN LOGIN
             </h2>
 
             {error && (
@@ -160,7 +159,7 @@ const AdminDashboard = () => {
                   type="text"
                   value={loginData.username}
                   onChange={e => setLoginData({ ...loginData, username: e.target.value })}
-                  className="glass-input w-full"
+                  className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20 transition-all"
                   disabled={loading}
                   maxLength={50}
                   placeholder="Enter username"
@@ -176,7 +175,7 @@ const AdminDashboard = () => {
                     type={showPassword ? 'text' : 'password'}
                     value={loginData.password}
                     onChange={e => setLoginData({ ...loginData, password: e.target.value })}
-                    className="glass-input w-full pr-12"
+                    className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20 transition-all pr-12"
                     disabled={loading}
                     placeholder="Enter your password"
                     maxLength={100}
@@ -229,18 +228,20 @@ const AdminDashboard = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary w-full h-12 flex items-center justify-center"
+                className="w-full h-12 flex items-center justify-center bg-white text-black font-semibold rounded-xl mt-6 hover:bg-zinc-200 transition-colors"
               >
                 {loading ? <div className="spinner border-zinc-950"></div> : 'Sign In'}
               </button>
             </form>
           </div>
-          <div className="text-center mt-6 text-zinc-500 text-sm">
-            <p>© 2026 MODEL RESIDENTIAL POLYTECHNIC COLLEGE KUZHALMANNAM</p>
-            <p className="mt-1">Election Management System</p>
-          </div>
-        </motion.div>
-      </div>
+        </motion.div >
+
+        {/* Footer */}
+        < div className="absolute bottom-32 md:bottom-10 left-0 w-full text-center text-zinc-500 text-sm z-20" >
+          <p>© 2026 MODEL RESIDENTIAL POLYTECHNIC COLLEGE KUZHALMANNAM</p>
+          <p className="mt-1">Election Management System</p>
+        </div >
+      </div >
     );
   }
 
