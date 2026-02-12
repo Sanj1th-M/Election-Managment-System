@@ -21,16 +21,13 @@ class Particle {
       this.velX = (Math.random() - 0.5) * 0.5;
       this.velY = (Math.random() - 0.5) * 0.5;
     } else if (variant === 'digital') {
-      // Digital Squares
-      this.size = Math.random() * 30 + 5; // Varying size: larger blocks
+      // Animated dots with connecting lines
+      this.size = Math.random() * 1 + 0.5; // Smaller dots (0.5-1.5px)
       this.color = '#ffffff';
-      this.baseAlpha = Math.random() * 0.15 + 0.02; // Very subtle to distinct
+      this.baseAlpha = Math.random() * 0.5 + 0.3; // Visible dots
       this.alpha = this.baseAlpha;
-      this.velX = (Math.random() - 0.5) * 0.2; // Slow drift
-      this.alpha = this.baseAlpha;
-      this.velX = (Math.random() - 0.5) * 0.2; // Slow drift
-      this.velY = (Math.random() - 0.5) * 0.2;
-      this.isOutline = Math.random() > 0.5; // 50% chance of being an outline
+      this.velX = (Math.random() - 0.5) * 0.5; // Slow drift
+      this.velY = (Math.random() - 0.5) * 0.5;
     } else {
       // Classic
       this.size = Math.random() * 2 + 1;
@@ -51,18 +48,15 @@ class Particle {
       ctx.closePath();
       ctx.fill();
     } else if (this.variant === 'digital') {
-      // Draw Square (Mixed Styles)
+      // Draw Circle (dots)
       ctx.globalAlpha = this.alpha;
-
-      if (this.isOutline) {
-        ctx.strokeStyle = this.color;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(this.x, this.y, this.size, this.size);
-      } else {
-        ctx.fillStyle = this.color;
-        ctx.fillRect(this.x, this.y, this.size, this.size);
-      }
-
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 3;
+      ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
       ctx.shadowBlur = 0;
     } else {
       // Classic
@@ -178,7 +172,7 @@ const AntigravityBackground = ({ variant = 'classic', color = 'blue' }) => {
       let particleCount;
 
       if (variant === 'nebula') particleCount = (canvas.width * canvas.height) / 12000;
-      else if (variant === 'digital') particleCount = (canvas.width * canvas.height) / 6700; // Decreased count by ~10% (from 6000)
+      else if (variant === 'digital') particleCount = (canvas.width * canvas.height) / 13300; // Reduced for less crowded effect
       else particleCount = (canvas.width * canvas.height) / 9000;
 
       for (let i = 0; i < particleCount; i++) {
@@ -203,6 +197,30 @@ const AntigravityBackground = ({ variant = 'classic', color = 'blue' }) => {
       } else {
         // Classic - clear
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Draw connecting lines for digital variant
+      if (variant === 'digital') {
+        const maxDistance = 150;
+        for (let i = 0; i < particlesArray.length; i++) {
+          for (let j = i + 1; j < particlesArray.length; j++) {
+            const dx = particlesArray[i].x - particlesArray[j].x;
+            const dy = particlesArray[i].y - particlesArray[j].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < maxDistance) {
+              const opacity = (1 - distance / maxDistance) * 0.3;
+              ctx.globalAlpha = opacity;
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 0.5;
+              ctx.beginPath();
+              ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+              ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
       }
 
       for (let i = 0; i < particlesArray.length; i++) {

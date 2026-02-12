@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MRPC College Online Voting System - A secure, production-ready electronic voting platform built with ACID compliance and defense-in-depth security.">
+    <meta name="keywords" content="online voting, college elections, secure voting, PERN stack, electronic voting">
+    <title>MRPC College Online Voting System | Secure Digital Democracy</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================== CSS Variables ==================== */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            
+            --color-primary: #667eea;
+            --color-secondary: #764ba2;
+            --color-accent: #4facfe;
+            --color-success: #43e97b;
+            --color-danger: #f5576c;
+            
+            --bg-dark: #0a0a0f;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-hover: rgba(255, 255, 255, 0.08);
+            
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            
+            --border-radius: 16px;
+            --border-radius-lg: 24px;
+            
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 2rem;
+            --spacing-lg: 4rem;
+            --spacing-xl: 6rem;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* ==================== Base Styles ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* ==================== Canvas Background ==================== */
+        #animatedBackground {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: #000000;
+            pointer-events: none;
+        }
+        
+        /* ==================== Main Container ==================== */
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ==================== Navigation ==================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 10, 15, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+        
+        .navbar.scrolled {
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 15, 0.95);
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-cta {
+            background: var(--primary-gradient);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* ==================== Hero Section ==================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-out 0.2s both;
+        }
+        
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-gradient);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+        
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        /* ==================== Section Styles ==================== */
+        section {
+            padding: var(--spacing-xl) 2rem;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .section-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* ==================== Features Grid ==================== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+        
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-lg);
+            padding: 2.5rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .feature-card h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        
+        /* ==================== Tech Stack Section ==================== */
+        .tech-stack {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+        
+        .tech-item {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .tech-item:hover {
+            transform: translateY(-5px);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .tech-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tech-name {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tech-desc {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        /* ==================== Why Section ==================== */
+        .why-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin-top: 3rem;
+        }
+        
+        .problem-solution {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+        }
+        
+        .problem-solution h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .problem-solution.problem h3 {
+            color: var(--color-danger);
+        }
+        
+        .problem-solution.solution h3 {
+            color: var(--color-success);
+        }
+        
+        .problem-solution ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .problem-solution li {
+            padding: 0.75rem 0;
+            padding-left: 2rem;
+            position: relative;
+            color: var(--text-secondary);
+        }
+        
+        .problem-solution li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        
+        .problem-solution.problem li::before {
+            color: var(--color-danger);
+        }
+        
+        .problem-solution.solution li::before {
+            content: '✓';
+            color: var(--color-success);
+        }
+        
+        /* ==================== CTA Section ==================== */
+        .cta-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            text-align: center;
+        }
+        
+        .cta-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--border-radius-lg);
+            padding: 4rem 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        .cta-card-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cta-card h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-card p {
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* ==================== Footer ==================== */
+        footer {
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: var(--color-primary);
+        }
+        
+        .copyright {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        /* ==================== Animations ==================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* ==================== Scroll Reveal ==================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* ==================== Responsive Design ==================== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(10, 10, 15, 0.98);
+                flex-direction: column;
+                padding: 2rem;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero {
+                padding: 6rem 1rem 3rem;
+            }
+            
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            section {
+                padding: 3rem 1rem;
+            }
+            
+            .features-grid,
+            .tech-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Canvas -->
+    <canvas id="animatedBackground"></canvas>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Navigation -->
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <div class="logo">MRPC Voting</div>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#tech">Technology</a></li>
+                    <li><a href="#why">Why This System</a></li>
+                    <li><a href="https://github.com" target="_blank">GitHub</a></li>
+                </ul>
+                <a href="./college-voting-app/frontend/index.html" class="nav-cta">Launch App</a>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+            </div>
+        </nav>
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    <span>Production Ready • Security Hardened</span>
+                </div>
+                <h1>Secure Digital Democracy for Modern Colleges</h1>
+                <p class="hero-subtitle">
+                    A production-grade electronic voting system built with ACID compliance, 
+                    pessimistic locking, and defense-in-depth security. Experience truly anonymous, 
+                    fraud-resistant elections powered by the PERN stack.
+                </p>
+                <div class="cta-buttons">
+                    <a href="./college-voting-app/frontend/index.html" class="btn btn-primary">
+                        Get Started →
+                    </a>
+                    <a href="#features" class="btn btn-secondary">
+                        Explore Features
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Security Features Section -->
+        <section id="features">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Built on Uncompromising Security</h2>
+                    <p class="section-subtitle">
+                        Every layer designed to prevent fraud, ensure anonymity, and guarantee integrity
+                    </p>
+                </div>
+                
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">🔒</div>
+                        <h3>ACID Compliance</h3>
+                        <p>SQL transactions (BEGIN/COMMIT) ensure all-or-nothing vote recording, preventing partial or corrupted data.</p>
+                    </div>
+                    
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Pessimistic Locking</h3>
+                        <p>SELECT ... FOR UPDATE strictly prevents race conditions and double-voting at the database level.</p>
+                    </div>
+                    
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">🎭</div>
+                        <h3>Secret Ballot</h3>
+                        <p>Architectural data decoupling guarantees true anonymity with no link between voter identity and ballot.</p>
+                    </div>
+                    
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">🕐</div>
+                        <h3>Timezone Integrity</h3>
+                        <p>Server-side IST enforcement prevents client-side clock manipulation and ensures fair deadlines.</p>
+                    </div>
+                    
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">🛡️</div>
+                        <h3>Defense in Depth</h3>
+                        <p>Bcrypt hashing, HttpOnly/Secure cookies, and parameterized queries block common attack vectors.</p>
+                    </div>
+                    
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">📊</div>
+                        <h3>Real-time Analytics</h3>
+                        <p>Live election monitoring with comprehensive dashboards for administrators and instant vote tallying.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Tech Stack Section -->
+        <section id="tech" class="tech-stack">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Powered by Modern Technology</h2>
+                    <p class="section-subtitle">
+                        Built with the PERN stack for scalability, security, and performance
+                    </p>
+                </div>
+                
+                <div class="tech-grid">
+                    <div class="tech-item reveal">
+                        <div class="tech-logo">⚛️</div>
+                        <div class="tech-name">React</div>
+                        <div class="tech-desc">Dynamic UI with glassmorphism design</div>
+                    </div>
+                    
+                    <div class="tech-item reveal">
+                        <div class="tech-logo">🟢</div>
+                        <div class="tech-name">Node.js</div>
+                        <div class="tech-desc">High-performance backend runtime</div>
+                    </div>
+                    
+                    <div class="tech-item reveal">
+                        <div class="tech-logo">⚡</div>
+                        <div class="tech-name">Express.js</div>
+                        <div class="tech-desc">Secure API with middleware layers</div>
+                    </div>
+                    
+                    <div class="tech-item reveal">
+                        <div class="tech-logo">🐘</div>
+                        <div class="tech-name">PostgreSQL</div>
+                        <div class="tech-desc">ACID-compliant database with locking</div>
+                    </div>
+                    
+                    <div class="tech-item reveal">
+                        <div class="tech-logo">🎨</div>
+                        <div class="tech-name">Tailwind CSS</div>
+                        <div class="tech-desc">Modern, responsive styling</div>
+                    </div>
+                    
+                    <div class="tech-item reveal">
+                        <div class="tech-logo">☁️</div>
+                        <div class="tech-name">Cloud Ready</div>
+                        <div class="tech-desc">Vercel, Render, Neon deployment</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Why This System Section -->
+        <section id="why" class="why-section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Why This System?</h2>
+                    <p class="section-subtitle">
+                        Standard voting systems fail. This one doesn't.
+                    </p>
+                </div>
+                
+                <div class="two-column">
+                    <div class="problem-solution problem reveal">
+                        <h3>
+                            <span>❌</span>
+                            <span>The Problem</span>
+                        </h3>
+                        <ul>
+                            <li>Race conditions enable double voting</li>
+                            <li>Compromised anonymity through traceable data</li>
+                            <li>Client-side manipulation vulnerabilities</li>
+                            <li>SQL injection and session hijacking</li>
+                            <li>Timezone exploits for deadline bypass</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="problem-solution solution reveal">
+                        <h3>
+                            <span>✓</span>
+                            <span>The Solution</span>
+                        </h3>
+                        <ul>
+                            <li>Pessimistic locking prevents concurrent votes</li>
+                            <li>Architectural anonymity via data decoupling</li>
+                            <li>Server-side validation eliminates fraud vectors</li>
+                            <li>Parameterized queries and secure sessions</li>
+                            <li>IST enforcement at the server level</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Final CTA Section -->
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-card reveal">
+                    <div class="cta-card-content">
+                        <h2>Ready to Modernize Your Elections?</h2>
+                        <p>Deploy a secure, transparent, and efficient voting system today.</p>
+                        <div class="cta-buttons">
+                            <a href="./college-voting-app/frontend/index.html" class="btn btn-primary">
+                                Launch Application
+                            </a>
+                            <a href="https://github.com" target="_blank" class="btn btn-secondary">
+                                View on GitHub
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="#features">Features</a>
+                    <a href="#tech">Technology</a>
+                    <a href="#why">Why This System</a>
+                    <a href="https://github.com" target="_blank">GitHub</a>
+                    <a href="./college-voting-app/frontend/index.html">Documentation</a>
+                </div>
+                <p class="copyright">
+                    © 2026 Model Residential Polytechnic College. All rights reserved.
+                </p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // ==================== Animated Background (Digital Variant) ====================
+        class Particle {
+            constructor(x, y, canvasWidth, canvasHeight) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 30 + 5;
+                this.color = '#ffffff';
+                this.baseAlpha = Math.random() * 0.15 + 0.02;
+                this.alpha = this.baseAlpha;
+                this.velX = (Math.random() - 0.5) * 0.2;
+                this.velY = (Math.random() - 0.5) * 0.2;
+                this.isOutline = Math.random() > 0.5;
+                this.canvasWidth = canvasWidth;
+                this.canvasHeight = canvasHeight;
+            }
+            
+            draw(ctx) {
+                ctx.globalAlpha = this.alpha;
+                
+                if (this.isOutline) {
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(this.x, this.y, this.size, this.size);
+                } else {
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(this.x, this.y, this.size, this.size);
+                }
+                
+                ctx.globalAlpha = 1;
+            }
+            
+            update() {
+                this.x += this.velX;
+                this.y += this.velY;
+                
+                // Wrap around
+                if (this.x < 0) this.x = this.canvasWidth;
+                if (this.x > this.canvasWidth) this.x = 0;
+                if (this.y < 0) this.y = this.canvasHeight;
+                if (this.y > this.canvasHeight) this.y = 0;
+            }
+        }
+        
+        // Initialize Canvas
+        const canvas = document.getElementById('animatedBackground');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        let animationFrameId;
+        
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            particlesArray = [];
+            const particleCount = (canvas.width * canvas.height) / 6700;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                particlesArray.push(new Particle(x, y, canvas.width, canvas.height));
+            }
+        }
+        
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw(ctx);
+            }
+            
+            animationFrameId = requestAnimationFrame(animate);
+        }
+        
+        // Start animation
+        initCanvas();
+        animate();
+        
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+        
+        // ==================== Scroll Reveal Animation ====================
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealOnScroll = () => {
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('active');
+                }
+            });
+        };
+        
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // Initial check
+        
+        // ==================== Navbar Scroll Effect ====================
+        const navbar = document.getElementById('navbar');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // ==================== Mobile Menu Toggle ====================
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            mobileMenuBtn.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
+        });
+        
+        // Close mobile menu when clicking a link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                mobileMenuBtn.textContent = '☰';
+            });
+        });
+    </script>
+</body>
+</html>

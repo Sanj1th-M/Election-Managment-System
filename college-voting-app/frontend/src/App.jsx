@@ -8,6 +8,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ADMIN_ROUTE } from './config/env';
 import ErrorBoundary from './components/ErrorBoundary';
+import LandingPage from './components/LandingPage';
 import Login from './components/Login';
 import VotingBallot from './components/VotingBallot';
 import VoteSuccess from './components/VoteSuccess';
@@ -23,8 +24,11 @@ function App() {
         <ErrorBoundary>
             <BrowserRouter>
                 <Routes>
-                    {/* Public Route - Redirects to dashboard if authenticated */}
-                    <Route path="/" element={<PublicRoute><Login /></PublicRoute>} />
+                    {/* Landing Page - First page users see */}
+                    <Route path="/" element={<LandingPage />} />
+
+                    {/* Login Route - Redirects to dashboard if authenticated */}
+                    <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
 
                     {/* Student Routes (Protected & Wrapped in Layout) */}
                     <Route path="/voter-dashboard" element={<ProtectedRoute><VoterLayout><VoterDashboard /></VoterLayout></ProtectedRoute>} />
