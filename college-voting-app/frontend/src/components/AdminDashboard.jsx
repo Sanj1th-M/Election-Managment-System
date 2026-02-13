@@ -247,8 +247,8 @@ const AdminDashboard = () => {
 
   // Dashboard Screen
   return (
-    <div className="min-h-screen py-8 px-4 relative">
-      <AntigravityBackground variant="nebula" color="red" />
+    <div className="min-h-screen py-8 px-4 relative bg-black">
+      <AntigravityBackground variant="digital" />
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Header */}
         <motion.div

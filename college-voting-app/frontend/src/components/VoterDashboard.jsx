@@ -370,7 +370,7 @@ const VoterDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 selection:bg-white selection:text-black">
+    <div className="min-h-screen bg-black text-zinc-100 selection:bg-white selection:text-black">
       <AlertDialog
         isOpen={alert.isOpen}
         onClose={closeAlert}
@@ -383,7 +383,7 @@ const VoterDashboard = () => {
       />
 
       {/* Dynamic Background */}
-      <AntigravityBackground variant="nebula" />
+      <AntigravityBackground variant="digital" />
 
       {/* NAVIGATION HEADER */}
       <nav className="sticky top-0 z-50 bg-zinc-950/70 backdrop-blur-2xl border-b border-white/5 px-6 py-4">

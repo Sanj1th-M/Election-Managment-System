@@ -2,7 +2,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../utils/api';
 
-/* eslint-disable react/prop-types */
+ 
 const VoterProfileModal = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState({
     currentPassword: '',
