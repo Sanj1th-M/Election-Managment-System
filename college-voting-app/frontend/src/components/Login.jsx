@@ -137,7 +137,7 @@ const Login = () => {
           className="w-full p-[70px_40px_90px] rounded-[24px] bg-black/40 border border-white/10 shadow-2xl relative"
         >
           <h1
-            className="text-3xl mb-2 font-audiowide text-center uppercase text-chrome"
+            className="text-3xl mb-2 font-audiowide text-center uppercase text-shimmer"
           >
             VOTING SYSTEM
           </h1>

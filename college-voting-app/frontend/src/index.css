@@ -55,6 +55,16 @@
     font-size: 1.25rem;
   }
 
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
   h1,
   h2,
   h3,
@@ -165,6 +175,21 @@
   /* Text Gradient */
   .text-gradient {
     @apply bg-gradient-to-r from-zinc-50 to-zinc-300 bg-clip-text text-transparent;
+  }
+
+  /* Shimmer Text Effect */
+  .text-shimmer {
+    background: linear-gradient(to right,
+        #71717a 0%,
+        #ffffff 20%,
+        #71717a 40%,
+        #71717a 100%);
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: shimmer 3s linear infinite;
   }
 
   /* Loading Spinner */
@@ -318,4 +343,51 @@
 
 .status-dot-active {
   animation: pulse-green 2s infinite;
+}
+
+/* Landing Page Scroll Animations */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.animate-on-scroll.animate-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.animate-on-scroll>* {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.animate-on-scroll.animate-in>*:nth-child(1) {
+  transition-delay: 0.1s;
+}
+
+.animate-on-scroll.animate-in>*:nth-child(2) {
+  transition-delay: 0.2s;
+}
+
+.animate-on-scroll.animate-in>*:nth-child(3) {
+  transition-delay: 0.3s;
+}
+
+.animate-on-scroll.animate-in>*:nth-child(4) {
+  transition-delay: 0.4s;
+}
+
+.animate-on-scroll.animate-in>*:nth-child(5) {
+  transition-delay: 0.5s;
+}
+
+.animate-on-scroll.animate-in>*:nth-child(6) {
+  transition-delay: 0.6s;
+}
+
+.animate-on-scroll.animate-in>* {
+  opacity: 1;
+  transform: translateY(0);
 }

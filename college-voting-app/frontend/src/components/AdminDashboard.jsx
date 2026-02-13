@@ -137,7 +137,7 @@ const AdminDashboard = () => {
         >
 
           <div className="w-full p-[70px_40px_90px] rounded-[24px] bg-black/40 border border-white/10 shadow-2xl relative">
-            <h1 className="text-3xl mb-2 font-audiowide text-center uppercase text-chrome">
+            <h1 className="text-3xl mb-2 font-audiowide text-center uppercase text-shimmer">
               VOTING SYSTEM
             </h1>
             <h2 className="text-center text-zinc-500 font-bold tracking-widest uppercase text-sm mb-8">
@@ -257,7 +257,7 @@ const AdminDashboard = () => {
           className="flex justify-between items-center mb-8"
         >
           <div>
-            <h1 className="text-4xl text-chrome font-audiowide">ADMIN DASHBOARD</h1>
+            <h1 className="text-4xl font-audiowide text-shimmer">ADMIN DASHBOARD</h1>
             <p className="text-zinc-400 mt-1">Manage voting system</p>
           </div>
           <div className="flex gap-4 items-center">

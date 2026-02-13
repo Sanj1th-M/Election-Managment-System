@@ -5,7 +5,7 @@
  * =====================================================
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 // Particle class for animated background
@@ -40,13 +40,6 @@ class Particle {
 
 function LandingPage() {
     const canvasRef = useRef(null);
-    const [scrollY, setScrollY] = useState(0);
-
-    useEffect(() => {
-        const handleScroll = () => setScrollY(window.scrollY);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     // Scroll animations with Intersection Observer
     useEffect(() => {
@@ -206,11 +199,11 @@ function LandingPage() {
                     <div className="max-w-6xl mx-auto text-center relative z-10">
                         {/* Main Heading */}
                         <h1 className="text-6xl md:text-8xl font-black mb-8 leading-tight">
-                            <span className="bg-gradient-to-r from-white via-gray-200 to-gray-300 bg-clip-text text-transparent inline-block animate-text-shimmer bg-[length:200%_auto]">
+                            <span className="text-shimmer inline-block">
                                 Secure Digital
                             </span>
                             <br />
-                            <span className="bg-gradient-to-r from-gray-200 via-gray-300 to-gray-400 bg-clip-text text-transparent inline-block animate-text-shimmer bg-[length:200%_auto] [animation-delay:0.5s]">
+                            <span className="text-shimmer inline-block [animation-delay:0.5s]">
                                 Democracy
                             </span>
                         </h1>
@@ -456,53 +449,7 @@ function LandingPage() {
                 </footer>
             </div>
 
-            {/* Custom Styles */}
-            <style jsx>{`
-                @keyframes text-shimmer {
-                    to {
-                        background-position: 200% center;
-                    }
-                }
 
-                .animate-text-shimmer {
-                    animation: text-shimmer 3s linear infinite;
-                }
-
-                .delay-1000 {
-                    animation-delay: 1s;
-                }
-
-                /* Scroll Animation Styles */
-                .animate-on-scroll {
-                    opacity: 0;
-                    transform: translateY(50px);
-                    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-                }
-
-                .animate-on-scroll.animate-in {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-
-                /* Stagger animations for grid items */
-                .animate-on-scroll > * {
-                    opacity: 0;
-                    transform: translateY(30px);
-                    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-                }
-
-                .animate-on-scroll.animate-in > *:nth-child(1) { transition-delay: 0.1s; }
-                .animate-on-scroll.animate-in > *:nth-child(2) { transition-delay: 0.2s; }
-                .animate-on-scroll.animate-in > *:nth-child(3) { transition-delay: 0.3s; }
-                .animate-on-scroll.animate-in > *:nth-child(4) { transition-delay: 0.4s; }
-                .animate-on-scroll.animate-in > *:nth-child(5) { transition-delay: 0.5s; }
-                .animate-on-scroll.animate-in > *:nth-child(6) { transition-delay: 0.6s; }
-
-                .animate-on-scroll.animate-in > * {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            `}</style>
         </div>
     );
 }
