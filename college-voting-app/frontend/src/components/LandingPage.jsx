@@ -5,7 +5,7 @@
  * =====================================================
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 // Particle class for animated background
@@ -40,6 +40,13 @@ class Particle {
 
 function LandingPage() {
     const canvasRef = useRef(null);
+    const [scrollY, setScrollY] = useState(0);
+
+    useEffect(() => {
+        const handleScroll = () => setScrollY(window.scrollY);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     // Scroll animations with Intersection Observer
     useEffect(() => {
@@ -449,7 +456,39 @@ function LandingPage() {
                 </footer>
             </div>
 
+            {/* Custom Styles */}
+            <style jsx>{`
+                /* Scroll Animation Styles */
+                .animate-on-scroll {
+                    opacity: 0;
+                    transform: translateY(50px);
+                    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+                }
 
+                .animate-on-scroll.animate-in {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+                /* Stagger animations for grid items */
+                .animate-on-scroll > * {
+                    opacity: 0;
+                    transform: translateY(30px);
+                    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+                }
+
+                .animate-on-scroll.animate-in > *:nth-child(1) { transition-delay: 0.1s; }
+                .animate-on-scroll.animate-in > *:nth-child(2) { transition-delay: 0.2s; }
+                .animate-on-scroll.animate-in > *:nth-child(3) { transition-delay: 0.3s; }
+                .animate-on-scroll.animate-in > *:nth-child(4) { transition-delay: 0.4s; }
+                .animate-on-scroll.animate-in > *:nth-child(5) { transition-delay: 0.5s; }
+                .animate-on-scroll.animate-in > *:nth-child(6) { transition-delay: 0.6s; }
+
+                .animate-on-scroll.animate-in > * {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            `}</style>
         </div>
     );
 }
