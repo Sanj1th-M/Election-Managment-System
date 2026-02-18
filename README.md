@@ -26,20 +26,6 @@ This application is built on a production-ready security foundation designed to 
 *   **Backend:** Node.js, Express.js.
 *   **Database:** PostgreSQL.
 
-## Screenshots
-
-### Admin Dashboard
-![Admin Dashboard](screenshots/admin-dashboard.png)
-*Real-time election monitoring with live statistics and candidate management*
-
-### Voting Interface
-![Voting Interface](screenshots/voting-interface.png)
-*Secure ballot interface with glassmorphism design*
-
-### Vote Confirmation
-![Vote Confirmation](screenshots/vote-confirmation.png)
-*Cryptographic vote verification and receipt*
-
 
 ## Getting Started
 
