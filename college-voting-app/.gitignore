@@ -40,6 +40,8 @@ backend/test_db_passwords.js
 *.bak
 *.dump
 !migrations/*.sql
+!database/*.sql
+!backend/migrations/*.sql
 
 # =====================================================
 # Dependencies
