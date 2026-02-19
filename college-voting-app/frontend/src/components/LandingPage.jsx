@@ -40,11 +40,11 @@ class Particle {
 
 function LandingPage() {
     const canvasRef = useRef(null);
-    const [scrollY, setScrollY] = useState(0);
     const [activeFeature, setActiveFeature] = useState(null);
+    const [activeTech, setActiveTech] = useState(null);
 
     useEffect(() => {
-        const handleScroll = () => setScrollY(window.scrollY);
+        const handleScroll = () => window.scrollY;
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
@@ -229,12 +229,97 @@ function LandingPage() {
     ];
 
     const techStack = [
-        { name: 'React', icon: '/react-icon.svg', color: 'from-gray-300 to-gray-400', isImage: true },
-        { name: 'Node.js', icon: '/nodejs-icon.svg', color: 'from-gray-400 to-gray-500', isImage: true },
-        { name: 'Express', icon: 'bolt', color: 'from-gray-300 to-gray-400', isImage: false },
-        { name: 'PostgreSQL', icon: 'storage', color: 'from-gray-400 to-gray-500', isImage: false },
-        { name: 'Tailwind', icon: 'palette', color: 'from-gray-300 to-gray-400', isImage: false },
-        { name: 'Cloud', icon: 'cloud', color: 'from-gray-400 to-gray-500', isImage: false },
+        {
+            name: 'React',
+            icon: '/react-icon.svg',
+            color: 'from-gray-300 to-gray-400',
+            isImage: true,
+            desc: 'Our dynamic, component-based UI library.',
+            impl: (
+                <>
+                    We use <code className="bg-blue-500/20 text-blue-200 px-1 rounded">React 18</code> with{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">React Router v6</code> for client-side routing.
+                    State is managed with React's built-in <code className="bg-blue-500/20 text-blue-200 px-1 rounded">useState</code> and{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">useEffect</code> hooks. Protected routes ensure unauthenticated users cannot access voter or admin pages.
+                </>
+            )
+        },
+        {
+            name: 'Node.js',
+            icon: '/nodejs-icon.svg',
+            color: 'from-gray-400 to-gray-500',
+            isImage: true,
+            desc: 'Our high-performance server-side JavaScript runtime.',
+            impl: (
+                <>
+                    Node.js powers our backend. We enforce{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">process.env.TZ = 'Asia/Kolkata'</code>{' '}
+                    at startup to lock all timestamps to IST, preventing timezone-based deadline exploits. All secrets are loaded from <code className="bg-blue-500/20 text-blue-200 px-1 rounded">.env</code> via <code className="bg-blue-500/20 text-blue-200 px-1 rounded">dotenv</code>.
+                </>
+            )
+        },
+        {
+            name: 'Express',
+            icon: 'bolt',
+            color: 'from-gray-300 to-gray-400',
+            isImage: false,
+            desc: 'Fast, minimal web framework for our REST API.',
+            impl: (
+                <>
+                    Our Express API uses layered middleware: <strong>Helmet.js</strong> for secure HTTP headers,{' '}
+                    <strong>express-session</strong> with <code className="bg-blue-500/20 text-blue-200 px-1 rounded">HttpOnly</code> and{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">Secure</code> cookie flags,
+                    and a custom <code className="bg-blue-500/20 text-blue-200 px-1 rounded">isAuthenticated</code> middleware that guards all protected routes.
+                </>
+            )
+        },
+        {
+            name: 'PostgreSQL',
+            icon: 'storage',
+            color: 'from-gray-400 to-gray-500',
+            isImage: false,
+            desc: 'Our ACID-compliant, production-grade database.',
+            impl: (
+                <>
+                    We use PostgreSQL's strict <strong>ACID guarantees</strong>. Every vote is wrapped in a{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">BEGIN / COMMIT</code> block.
+                    We use <code className="bg-blue-500/20 text-blue-200 px-1 rounded">SELECT ... FOR UPDATE</code>{' '}
+                    for row-level pessimistic locking, and <code className="bg-blue-500/20 text-blue-200 px-1 rounded">pg</code>{' '}
+                    (node-postgres) with parameterized queries to prevent SQL injection.
+                </>
+            )
+        },
+        {
+            name: 'Tailwind',
+            icon: 'palette',
+            color: 'from-gray-300 to-gray-400',
+            isImage: false,
+            desc: 'Utility-first CSS for our glassmorphism UI.',
+            impl: (
+                <>
+                    All UI components follow a consistent <strong>Glassmorphism</strong> design system:{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">backdrop-blur</code>,{' '}
+                    <code className="bg-blue-500/20 text-blue-200 px-1 rounded">bg-white/5</code>,{' '}
+                    and <code className="bg-blue-500/20 text-blue-200 px-1 rounded">border-white/10</code>.
+                    Custom keyframe animations (shimmer, modalIn) are defined directly in the component's style block for zero-dependency motion.
+                </>
+            )
+        },
+        {
+            name: 'Cloud',
+            icon: 'cloud',
+            color: 'from-gray-400 to-gray-500',
+            isImage: false,
+            desc: 'Deployed on modern cloud infrastructure.',
+            impl: (
+                <>
+                    The stack is deployable to <strong>Vercel</strong> (frontend),{' '}
+                    <strong>Render</strong> (backend Node.js server), and <strong>Neon</strong> (serverless PostgreSQL).
+                    Environment variables are managed via the platform's secret store,
+                    keeping credentials out of the repository.
+                </>
+            )
+        },
     ];
 
     return (
@@ -335,7 +420,7 @@ function LandingPage() {
                                     className="group relative p-8 rounded-3xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-xl hover:border-white/50 transition-all duration-500 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                                 >
                                     {/* Glow effect */}
-                                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/0 to-gray-600/0 group-hover:from-white/5 group-hover:to-gray-600/5 transition-all duration-500" />
+                                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/0 to-gray-600/0 group-hover:from-white/5 group-hover:to-gray-600/5 transition-all duration-500 pointer-events-none" />
 
                                     {/* Icon */}
                                     <div
@@ -347,7 +432,12 @@ function LandingPage() {
 
                                     {/* Content */}
                                     <h3 className="relative text-2xl font-bold mb-3">{feature.title}</h3>
-                                    <p className="relative text-gray-400 leading-relaxed">{feature.description}</p>
+                                    <p className="relative text-gray-400 leading-relaxed mb-4">{feature.description}</p>
+
+                                    <div className="relative flex items-center text-sm font-bold text-blue-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0">
+                                        <span className="material-symbols-outlined text-lg mr-1">touch_app</span>
+                                        Click to reveal implementation
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -372,21 +462,25 @@ function LandingPage() {
                             {techStack.map((tech, index) => (
                                 <div
                                     key={index}
-                                    className="group relative p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-center hover:bg-white/10 hover:border-white/50 transition-all duration-300 hover:-translate-y-2"
+                                    onClick={() => setActiveTech(tech)}
+                                    className="group relative p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-center hover:bg-white/10 hover:border-white/50 transition-all duration-300 hover:-translate-y-2 cursor-pointer"
                                 >
                                     {tech.isImage ? (
                                         <img
                                             src={tech.icon}
                                             alt={tech.name}
-                                            className="w-12 h-12 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 opacity-90"
+                                            className="w-12 h-12 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 opacity-90 pointer-events-none"
                                         />
                                     ) : (
-                                        <span className="material-symbols-outlined text-5xl mb-4 inline-block group-hover:scale-110 transition-transform duration-300 text-white">
+                                        <span className="material-symbols-outlined text-5xl mb-4 inline-block group-hover:scale-110 transition-transform duration-300 text-white pointer-events-none">
                                             {tech.icon}
                                         </span>
                                     )}
                                     <div className={`text-lg font-bold bg-gradient-to-r ${tech.color} bg-clip-text text-transparent`}>
                                         {tech.name}
+                                    </div>
+                                    <div className="text-xs text-gray-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                        tap to explore
                                     </div>
                                 </div>
                             ))}
@@ -507,13 +601,13 @@ function LandingPage() {
             {/* Modal */}
             {activeFeature && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4"
                     onClick={() => setActiveFeature(null)}
                 >
                     <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
 
                     <div
-                        className="relative w-full max-w-2xl bg-gray-900/90 border border-white/10 rounded-3xl p-8 shadow-2xl overflow-hidden"
+                        className="relative w-full max-w-2xl bg-zinc-950/95 border border-white/5 rounded-3xl p-8 shadow-2xl animate-modal-in"
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Close Button */}
@@ -553,6 +647,59 @@ function LandingPage() {
                 </div>
             )}
 
+            {/* Tech Modal */}
+            {activeTech && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+                    onClick={() => setActiveTech(null)}
+                >
+                    <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+
+                    <div
+                        className="relative w-full max-w-2xl bg-zinc-950/95 border border-white/5 rounded-3xl p-8 shadow-2xl animate-modal-in"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        {/* Close Button */}
+                        <button
+                            onClick={() => setActiveTech(null)}
+                            className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 transition-colors"
+                        >
+                            <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+
+                        {/* Header */}
+                        <div className="flex items-center gap-4 mb-6">
+                            <div className="p-4 rounded-2xl bg-white/10">
+                                {activeTech.isImage ? (
+                                    <img src={activeTech.icon} alt={activeTech.name} className="w-10 h-10 object-contain" />
+                                ) : (
+                                    <span className="material-symbols-outlined text-4xl text-white">{activeTech.icon}</span>
+                                )}
+                            </div>
+                            <h3 className="text-3xl font-bold">{activeTech.name}</h3>
+                        </div>
+
+                        {/* Description */}
+                        <p className="text-xl text-gray-300 mb-8 leading-relaxed">
+                            {activeTech.desc}
+                        </p>
+
+                        {/* Implementation Details */}
+                        <div className="bg-black/40 rounded-2xl p-6 border border-white/5">
+                            <h4 className="flex items-center gap-2 text-blue-300 font-bold mb-4">
+                                <span className="material-symbols-outlined text-xl">code</span>
+                                Technical Implementation
+                            </h4>
+                            <div className="text-gray-400 leading-7">
+                                {activeTech.impl}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Custom Styles */}
             <style jsx>{`
                 /* Scroll Animation Styles */
@@ -584,6 +731,21 @@ function LandingPage() {
                 .animate-on-scroll.animate-in > * {
                     opacity: 1;
                     transform: translateY(0);
+                }
+
+                @keyframes modalIn {
+                    from {
+                        opacity: 0;
+                        transform: scale(0.92) translateY(16px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: scale(1) translateY(0);
+                    }
+                }
+
+                .animate-modal-in {
+                    animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
                 }
             `}</style>
         </div>

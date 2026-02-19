@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="MRPC College Online Voting System - A secure, production-ready electronic voting platform built with ACID compliance and defense-in-depth security.">
+    <meta name="description"
+        content="MRPC College Online Voting System - A secure, production-ready electronic voting platform built with ACID compliance and defense-in-depth security.">
     <meta name="keywords" content="online voting, college elections, secure voting, PERN stack, electronic voting">
     <title>MRPC College Online Voting System | Secure Digital Democracy</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <style>
         /* ==================== CSS Variables ==================== */
         :root {
@@ -19,44 +23,44 @@
             --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
             --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-            
+
             --color-primary: #667eea;
             --color-secondary: #764ba2;
             --color-accent: #4facfe;
             --color-success: #43e97b;
             --color-danger: #f5576c;
-            
+
             --bg-dark: #0a0a0f;
             --bg-card: rgba(255, 255, 255, 0.05);
             --bg-card-hover: rgba(255, 255, 255, 0.08);
-            
+
             --text-primary: #ffffff;
             --text-secondary: rgba(255, 255, 255, 0.7);
             --text-muted: rgba(255, 255, 255, 0.5);
-            
+
             --border-radius: 16px;
             --border-radius-lg: 24px;
-            
+
             --spacing-xs: 0.5rem;
             --spacing-sm: 1rem;
             --spacing-md: 2rem;
             --spacing-lg: 4rem;
             --spacing-xl: 6rem;
-            
+
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        
+
         /* ==================== Base Styles ==================== */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         html {
             scroll-behavior: smooth;
         }
-        
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg-dark);
@@ -64,7 +68,7 @@
             line-height: 1.6;
             overflow-x: hidden;
         }
-        
+
         /* ==================== Canvas Background ==================== */
         #animatedBackground {
             position: fixed;
@@ -76,13 +80,13 @@
             background: #000000;
             pointer-events: none;
         }
-        
+
         /* ==================== Main Container ==================== */
         .main-content {
             position: relative;
             z-index: 1;
         }
-        
+
         /* ==================== Navigation ==================== */
         .navbar {
             position: fixed;
@@ -96,12 +100,12 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             transition: var(--transition);
         }
-        
+
         .navbar.scrolled {
             padding: 1rem 2rem;
             background: rgba(10, 10, 15, 0.95);
         }
-        
+
         .nav-container {
             max-width: 1400px;
             margin: 0 auto;
@@ -109,7 +113,7 @@
             justify-content: space-between;
             align-items: center;
         }
-        
+
         .logo {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.5rem;
@@ -119,13 +123,13 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        
+
         .nav-links {
             display: flex;
             gap: 2rem;
             list-style: none;
         }
-        
+
         .nav-links a {
             color: var(--text-secondary);
             text-decoration: none;
@@ -133,7 +137,7 @@
             transition: var(--transition);
             position: relative;
         }
-        
+
         .nav-links a::after {
             content: '';
             position: absolute;
@@ -144,15 +148,15 @@
             background: var(--primary-gradient);
             transition: var(--transition);
         }
-        
+
         .nav-links a:hover {
             color: var(--text-primary);
         }
-        
+
         .nav-links a:hover::after {
             width: 100%;
         }
-        
+
         .nav-cta {
             background: var(--primary-gradient);
             padding: 0.75rem 1.5rem;
@@ -163,12 +167,12 @@
             transition: var(--transition);
             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
         }
-        
+
         .nav-cta:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
         }
-        
+
         .mobile-menu-btn {
             display: none;
             background: none;
@@ -177,7 +181,7 @@
             font-size: 1.5rem;
             cursor: pointer;
         }
-        
+
         /* ==================== Hero Section ==================== */
         .hero {
             min-height: 100vh;
@@ -187,12 +191,12 @@
             padding: 8rem 2rem 4rem;
             text-align: center;
         }
-        
+
         .hero-content {
             max-width: 900px;
             animation: fadeInUp 1s ease-out;
         }
-        
+
         .badge {
             display: inline-flex;
             align-items: center;
@@ -207,7 +211,7 @@
             margin-bottom: 2rem;
             animation: fadeIn 1s ease-out 0.2s both;
         }
-        
+
         .badge-dot {
             width: 8px;
             height: 8px;
@@ -215,7 +219,7 @@
             background: var(--success-gradient);
             animation: pulse 2s ease-in-out infinite;
         }
-        
+
         h1 {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(2.5rem, 6vw, 4.5rem);
@@ -228,7 +232,7 @@
             background-clip: text;
             animation: fadeInUp 1s ease-out 0.3s both;
         }
-        
+
         .hero-subtitle {
             font-size: clamp(1.1rem, 2vw, 1.5rem);
             color: var(--text-secondary);
@@ -236,7 +240,7 @@
             line-height: 1.8;
             animation: fadeInUp 1s ease-out 0.4s both;
         }
-        
+
         .cta-buttons {
             display: flex;
             gap: 1rem;
@@ -244,7 +248,7 @@
             flex-wrap: wrap;
             animation: fadeInUp 1s ease-out 0.5s both;
         }
-        
+
         .btn {
             padding: 1rem 2.5rem;
             border-radius: 50px;
@@ -258,61 +262,61 @@
             align-items: center;
             gap: 0.5rem;
         }
-        
+
         .btn-primary {
             background: var(--primary-gradient);
             color: white;
             box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
         }
-        
+
         .btn-primary:hover {
             transform: translateY(-3px);
             box-shadow: 0 12px 40px rgba(102, 126, 234, 0.6);
         }
-        
+
         .btn-secondary {
             background: var(--bg-card);
             backdrop-filter: blur(10px);
             color: white;
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        
+
         .btn-secondary:hover {
             background: var(--bg-card-hover);
             border-color: rgba(255, 255, 255, 0.3);
             transform: translateY(-3px);
         }
-        
+
         /* ==================== Section Styles ==================== */
         section {
             padding: var(--spacing-xl) 2rem;
             position: relative;
         }
-        
+
         .container {
             max-width: 1400px;
             margin: 0 auto;
         }
-        
+
         .section-header {
             text-align: center;
             margin-bottom: var(--spacing-lg);
         }
-        
+
         .section-title {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(2rem, 4vw, 3rem);
             font-weight: 800;
             margin-bottom: 1rem;
         }
-        
+
         .section-subtitle {
             font-size: 1.25rem;
             color: var(--text-secondary);
             max-width: 700px;
             margin: 0 auto;
         }
-        
+
         /* ==================== Features Grid ==================== */
         .features-grid {
             display: grid;
@@ -320,7 +324,7 @@
             gap: 2rem;
             margin-top: 4rem;
         }
-        
+
         .feature-card {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
@@ -331,7 +335,7 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .feature-card::before {
             content: '';
             position: absolute;
@@ -343,17 +347,17 @@
             transform: scaleX(0);
             transition: var(--transition);
         }
-        
+
         .feature-card:hover {
             transform: translateY(-8px);
             background: var(--bg-card-hover);
             border-color: rgba(255, 255, 255, 0.2);
         }
-        
+
         .feature-card:hover::before {
             transform: scaleX(1);
         }
-        
+
         .feature-icon {
             width: 60px;
             height: 60px;
@@ -366,31 +370,31 @@
             margin-bottom: 1.5rem;
             box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
         }
-        
+
         .feature-card h3 {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 1rem;
         }
-        
+
         .feature-card p {
             color: var(--text-secondary);
             line-height: 1.8;
         }
-        
+
         /* ==================== Tech Stack Section ==================== */
         .tech-stack {
             background: rgba(255, 255, 255, 0.02);
         }
-        
+
         .tech-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 2rem;
             margin-top: 4rem;
         }
-        
+
         .tech-item {
             text-align: center;
             padding: 2rem;
@@ -400,34 +404,34 @@
             border-radius: var(--border-radius);
             transition: var(--transition);
         }
-        
+
         .tech-item:hover {
             transform: translateY(-5px);
             border-color: rgba(102, 126, 234, 0.5);
             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
         }
-        
+
         .tech-logo {
             font-size: 3rem;
             margin-bottom: 1rem;
         }
-        
+
         .tech-name {
             font-weight: 600;
             font-size: 1.25rem;
             margin-bottom: 0.5rem;
         }
-        
+
         .tech-desc {
             color: var(--text-muted);
             font-size: 0.875rem;
         }
-        
+
         /* ==================== Why Section ==================== */
         .why-section {
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
         }
-        
+
         .two-column {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -435,7 +439,7 @@
             align-items: center;
             margin-top: 3rem;
         }
-        
+
         .problem-solution {
             background: var(--bg-card);
             backdrop-filter: blur(20px);
@@ -443,7 +447,7 @@
             border-radius: var(--border-radius-lg);
             padding: 3rem;
         }
-        
+
         .problem-solution h3 {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.75rem;
@@ -452,49 +456,49 @@
             align-items: center;
             gap: 0.75rem;
         }
-        
+
         .problem-solution.problem h3 {
             color: var(--color-danger);
         }
-        
+
         .problem-solution.solution h3 {
             color: var(--color-success);
         }
-        
+
         .problem-solution ul {
             list-style: none;
             padding: 0;
         }
-        
+
         .problem-solution li {
             padding: 0.75rem 0;
             padding-left: 2rem;
             position: relative;
             color: var(--text-secondary);
         }
-        
+
         .problem-solution li::before {
             content: '→';
             position: absolute;
             left: 0;
             font-weight: bold;
         }
-        
+
         .problem-solution.problem li::before {
             color: var(--color-danger);
         }
-        
+
         .problem-solution.solution li::before {
             content: '✓';
             color: var(--color-success);
         }
-        
+
         /* ==================== CTA Section ==================== */
         .cta-section {
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
             text-align: center;
         }
-        
+
         .cta-card {
             background: var(--bg-card);
             backdrop-filter: blur(30px);
@@ -506,7 +510,7 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .cta-card::before {
             content: '';
             position: absolute;
@@ -517,37 +521,37 @@
             background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
             animation: rotate 20s linear infinite;
         }
-        
+
         .cta-card-content {
             position: relative;
             z-index: 1;
         }
-        
+
         .cta-card h2 {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 2.5rem;
             font-weight: 800;
             margin-bottom: 1rem;
         }
-        
+
         .cta-card p {
             color: var(--text-secondary);
             font-size: 1.25rem;
             margin-bottom: 2rem;
         }
-        
+
         /* ==================== Footer ==================== */
         footer {
             padding: 3rem 2rem;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             text-align: center;
         }
-        
+
         .footer-content {
             max-width: 1400px;
             margin: 0 auto;
         }
-        
+
         .footer-links {
             display: flex;
             justify-content: center;
@@ -555,79 +559,224 @@
             margin-bottom: 2rem;
             flex-wrap: wrap;
         }
-        
+
         .footer-links a {
             color: var(--text-secondary);
             text-decoration: none;
             transition: var(--transition);
         }
-        
+
         .footer-links a:hover {
             color: var(--color-primary);
         }
-        
+
         .copyright {
             color: var(--text-muted);
             font-size: 0.875rem;
         }
-        
+
         /* ==================== Animations ==================== */
         @keyframes fadeIn {
             from {
                 opacity: 0;
             }
+
             to {
                 opacity: 1;
             }
         }
-        
+
         @keyframes fadeInUp {
             from {
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-        
+
         @keyframes pulse {
-            0%, 100% {
+
+            0%,
+            100% {
                 opacity: 1;
             }
+
             50% {
                 opacity: 0.5;
             }
         }
-        
+
         @keyframes rotate {
             from {
                 transform: rotate(0deg);
             }
+
             to {
                 transform: rotate(360deg);
             }
         }
-        
+
         /* ==================== Scroll Reveal ==================== */
         .reveal {
             opacity: 0;
             transform: translateY(50px);
             transition: opacity 0.6s ease-out, transform 0.6s ease-out;
         }
-        
+
         .reveal.active {
             opacity: 1;
             transform: translateY(0);
         }
-        
+
+        /* ==================== Modal Styles ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            /* Fallback */
+            background: linear-gradient(145deg, rgba(20, 20, 25, 0.95), rgba(10, 10, 15, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 2.5rem;
+            position: relative;
+            transform: translateY(30px) scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.25rem;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #b4b4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .modal-impl-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-impl-title::before {
+            content: '⚙️';
+            font-size: 1rem;
+        }
+
+        .modal-impl-content {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .modal-impl-content code {
+            background: rgba(102, 126, 234, 0.15);
+            color: #a0a0ff;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        /* Feature Card Cursor */
+        .feature-card {
+            cursor: pointer;
+        }
+
+        .feature-card:active {
+            transform: scale(0.98);
+        }
+
         /* ==================== Responsive Design ==================== */
         @media (max-width: 768px) {
             .navbar {
                 padding: 1rem;
             }
-            
+
             .nav-links {
                 display: none;
                 position: absolute;
@@ -639,49 +788,55 @@
                 padding: 2rem;
                 border-top: 1px solid rgba(255, 255, 255, 0.1);
             }
-            
+
             .nav-links.active {
                 display: flex;
             }
-            
+
             .mobile-menu-btn {
                 display: block;
             }
-            
+
             .hero {
                 padding: 6rem 1rem 3rem;
             }
-            
+
             .two-column {
                 grid-template-columns: 1fr;
                 gap: 2rem;
             }
-            
+
             section {
                 padding: 3rem 1rem;
             }
-            
+
             .features-grid,
             .tech-grid {
                 grid-template-columns: 1fr;
                 gap: 1.5rem;
             }
-            
+
             .cta-buttons {
                 flex-direction: column;
             }
-            
+
             .btn {
                 width: 100%;
                 justify-content: center;
             }
+
+            .modal-content {
+                padding: 1.5rem;
+                width: 95%;
+            }
         }
     </style>
 </head>
+
 <body>
     <!-- Animated Background Canvas -->
     <canvas id="animatedBackground"></canvas>
-    
+
     <!-- Main Content -->
     <div class="main-content">
         <!-- Navigation -->
@@ -698,7 +853,7 @@
                 <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
             </div>
         </nav>
-        
+
         <!-- Hero Section -->
         <section class="hero">
             <div class="hero-content">
@@ -708,8 +863,8 @@
                 </div>
                 <h1>Secure Digital Democracy for Modern Colleges</h1>
                 <p class="hero-subtitle">
-                    A production-grade electronic voting system built with ACID compliance, 
-                    pessimistic locking, and defense-in-depth security. Experience truly anonymous, 
+                    A production-grade electronic voting system built with ACID compliance,
+                    pessimistic locking, and defense-in-depth security. Experience truly anonymous,
                     fraud-resistant elections powered by the PERN stack.
                 </p>
                 <div class="cta-buttons">
@@ -722,7 +877,7 @@
                 </div>
             </div>
         </section>
-        
+
         <!-- Security Features Section -->
         <section id="features">
             <div class="container">
@@ -732,47 +887,53 @@
                         Every layer designed to prevent fraud, ensure anonymity, and guarantee integrity
                     </p>
                 </div>
-                
+
                 <div class="features-grid">
-                    <div class="feature-card reveal">
+                    <div class="feature-card reveal" data-feature="acid">
                         <div class="feature-icon">🔒</div>
                         <h3>ACID Compliance</h3>
-                        <p>SQL transactions (BEGIN/COMMIT) ensure all-or-nothing vote recording, preventing partial or corrupted data.</p>
+                        <p>SQL transactions (BEGIN/COMMIT) ensure all-or-nothing vote recording, preventing partial or
+                            corrupted data.</p>
                     </div>
-                    
-                    <div class="feature-card reveal">
+
+                    <div class="feature-card reveal" data-feature="locking">
                         <div class="feature-icon">⚡</div>
                         <h3>Pessimistic Locking</h3>
-                        <p>SELECT ... FOR UPDATE strictly prevents race conditions and double-voting at the database level.</p>
+                        <p>SELECT ... FOR UPDATE strictly prevents race conditions and double-voting at the database
+                            level.</p>
                     </div>
-                    
-                    <div class="feature-card reveal">
+
+                    <div class="feature-card reveal" data-feature="anonymity">
                         <div class="feature-icon">🎭</div>
                         <h3>Secret Ballot</h3>
-                        <p>Architectural data decoupling guarantees true anonymity with no link between voter identity and ballot.</p>
+                        <p>Architectural data decoupling guarantees true anonymity with no link between voter identity
+                            and ballot.</p>
                     </div>
-                    
-                    <div class="feature-card reveal">
+
+                    <div class="feature-card reveal" data-feature="timezone">
                         <div class="feature-icon">🕐</div>
                         <h3>Timezone Integrity</h3>
-                        <p>Server-side IST enforcement prevents client-side clock manipulation and ensures fair deadlines.</p>
+                        <p>Server-side IST enforcement prevents client-side clock manipulation and ensures fair
+                            deadlines.</p>
                     </div>
-                    
-                    <div class="feature-card reveal">
+
+                    <div class="feature-card reveal" data-feature="security">
                         <div class="feature-icon">🛡️</div>
                         <h3>Defense in Depth</h3>
-                        <p>Bcrypt hashing, HttpOnly/Secure cookies, and parameterized queries block common attack vectors.</p>
+                        <p>Bcrypt hashing, HttpOnly/Secure cookies, and parameterized queries block common attack
+                            vectors.</p>
                     </div>
-                    
-                    <div class="feature-card reveal">
+
+                    <div class="feature-card reveal" data-feature="analytics">
                         <div class="feature-icon">📊</div>
                         <h3>Real-time Analytics</h3>
-                        <p>Live election monitoring with comprehensive dashboards for administrators and instant vote tallying.</p>
+                        <p>Live election monitoring with comprehensive dashboards for administrators and instant vote
+                            tallying.</p>
                     </div>
                 </div>
             </div>
         </section>
-        
+
         <!-- Tech Stack Section -->
         <section id="tech" class="tech-stack">
             <div class="container">
@@ -782,38 +943,38 @@
                         Built with the PERN stack for scalability, security, and performance
                     </p>
                 </div>
-                
+
                 <div class="tech-grid">
                     <div class="tech-item reveal">
                         <div class="tech-logo">⚛️</div>
                         <div class="tech-name">React</div>
                         <div class="tech-desc">Dynamic UI with glassmorphism design</div>
                     </div>
-                    
+
                     <div class="tech-item reveal">
                         <div class="tech-logo">🟢</div>
                         <div class="tech-name">Node.js</div>
                         <div class="tech-desc">High-performance backend runtime</div>
                     </div>
-                    
+
                     <div class="tech-item reveal">
                         <div class="tech-logo">⚡</div>
                         <div class="tech-name">Express.js</div>
                         <div class="tech-desc">Secure API with middleware layers</div>
                     </div>
-                    
+
                     <div class="tech-item reveal">
                         <div class="tech-logo">🐘</div>
                         <div class="tech-name">PostgreSQL</div>
                         <div class="tech-desc">ACID-compliant database with locking</div>
                     </div>
-                    
+
                     <div class="tech-item reveal">
                         <div class="tech-logo">🎨</div>
                         <div class="tech-name">Tailwind CSS</div>
                         <div class="tech-desc">Modern, responsive styling</div>
                     </div>
-                    
+
                     <div class="tech-item reveal">
                         <div class="tech-logo">☁️</div>
                         <div class="tech-name">Cloud Ready</div>
@@ -822,7 +983,7 @@
                 </div>
             </div>
         </section>
-        
+
         <!-- Why This System Section -->
         <section id="why" class="why-section">
             <div class="container">
@@ -832,7 +993,7 @@
                         Standard voting systems fail. This one doesn't.
                     </p>
                 </div>
-                
+
                 <div class="two-column">
                     <div class="problem-solution problem reveal">
                         <h3>
@@ -847,7 +1008,7 @@
                             <li>Timezone exploits for deadline bypass</li>
                         </ul>
                     </div>
-                    
+
                     <div class="problem-solution solution reveal">
                         <h3>
                             <span>✓</span>
@@ -864,7 +1025,7 @@
                 </div>
             </div>
         </section>
-        
+
         <!-- Final CTA Section -->
         <section class="cta-section">
             <div class="container">
@@ -884,7 +1045,7 @@
                 </div>
             </div>
         </section>
-        
+
         <!-- Footer -->
         <footer>
             <div class="footer-content">
@@ -901,9 +1062,114 @@
             </div>
         </footer>
     </div>
-    
+
+    <!-- Modal Container -->
+    <div class="modal-overlay" id="featureModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-icon" id="modalIcon"></div>
+            <h3 class="modal-title" id="modalTitle"></h3>
+            <p class="modal-desc" id="modalDesc"></p>
+
+            <div class="modal-impl-title">Technical Implementation</div>
+            <div class="modal-impl-content" id="modalImpl"></div>
+        </div>
+    </div>
+
     <script>
-        // ==================== Animated Background (Digital Variant) ====================
+        // ==================== Feature Details Data (Source: Project Report) ====================
+        const featureData = {
+            acid: {
+                icon: '🔒',
+                title: 'ACID Compliance',
+                desc: 'We strictly adhere to Atomicity, Consistency, Isolation, and Durability principles to ensure every vote is recorded perfectly or not at all.',
+                impl: 'We use PostgreSQL <code>BEGIN</code> and <code>COMMIT</code> transaction blocks for every vote. If any part of the vote recording process fails (e.g., updating the voter status or inserting the ballot), the entire transaction is <code>ROLLBACK</code>ed. This guarantees zero partial data or "hanging" votes in the system.'
+            },
+            locking: {
+                icon: '⚡',
+                title: 'Pessimistic Locking',
+                desc: 'To prevent "Race Conditions" where two requests might try to modify the same data simultaneously, we use database-level locking.',
+                impl: 'In our Node.js backend, we use the SQL command <code>SELECT ... FOR UPDATE</code>. This strictly locks the voter\'s row in the database during the transaction. Even if a user tries to click "Vote" twice instantly, the second request must wait for the first to finish, at which point it will see the user has already voted and reject the second attempt.'
+            },
+            anonymity: {
+                icon: '🎭',
+                title: 'Secret Ballot Architecture',
+                desc: 'Our database is architected to make it mathematically impossible to link a specific student to their vote.',
+                impl: 'We maintain two decoupled tables: <code>voter_participation</code> (tracks *who* voted) and <code>votes</code> (tracks *what* was voted). <strong>There is NO foreign key</strong> linking these two tables. Once a vote is cast, we mark the student as "Voted" in one table and drop the ballot into the other, destroying the digital "trail" between them.'
+            },
+            timezone: {
+                icon: '🕐',
+                title: 'Timezone Integrity',
+                desc: 'Elections must open and close at exact times. We do not rely on the user\'s device time, which can be manipulated.',
+                impl: 'We enforce <code>process.env.TZ = \'Asia/Kolkata\'</code> at the application startup. All election start/end checks are performed against the trusted Server Time, not the Client Time. This ensures fairness for all students regardless of their device settings or location.'
+            },
+            security: {
+                icon: '🛡️',
+                title: 'Defense in Depth',
+                desc: 'We employ multiple layers of security so that if one fails, others stand guard.',
+                impl: '1. <strong>Input Validation:</strong> Strict regex for all inputs.<br>2. <strong>Bcrypt:</strong> Industry-standard hashing for passwords.<br>3. <strong>Helmet.js:</strong> Sets secure HTTP headers like HSTS and X-Frame-Options.<br>4. <strong>HttpOnly Cookies:</strong> Prevents XSS attacks from stealing session tokens.'
+            },
+            analytics: {
+                icon: '📊',
+                title: 'Real-time Analytics',
+                desc: 'Admins get a live view of the election progress without needing to refresh pages manually.',
+                impl: 'Our efficient SQL queries allow for instant vote tallying. The Admin Dashboard polls the <code>/api/admin/stats</code> endpoint, which runs optimized aggregation queries (<code>COUNT(*)</code>, <code>GROUP BY</code>) to return live results in milliseconds, enabling immediate decision-making.'
+            }
+        };
+
+        // ==================== Modal Logic ====================
+        const modal = document.getElementById('featureModal');
+        const modalClose = document.getElementById('modalClose');
+        const featureCards = document.querySelectorAll('.feature-card');
+
+        // Modal Content Elements
+        const modalIcon = document.getElementById('modalIcon');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalImpl = document.getElementById('modalImpl');
+
+        function openModal(featureKey) {
+            const data = featureData[featureKey];
+            if (!data) return;
+
+            modalIcon.textContent = data.icon;
+            modalTitle.textContent = data.title;
+            modalDesc.textContent = data.desc;
+            modalImpl.innerHTML = data.impl; // Using innerHTML for <code> tags
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        featureCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const feature = card.getAttribute('data-feature');
+                if (feature) openModal(feature);
+            });
+        });
+
+        if (modalClose) modalClose.addEventListener('click', closeModal);
+
+        // Close on outside click
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // ==================== Animated Background ====================
         class Particle {
             constructor(x, y, canvasWidth, canvasHeight) {
                 this.x = x;
@@ -918,10 +1184,10 @@
                 this.canvasWidth = canvasWidth;
                 this.canvasHeight = canvasHeight;
             }
-            
+
             draw(ctx) {
                 ctx.globalAlpha = this.alpha;
-                
+
                 if (this.isOutline) {
                     ctx.strokeStyle = this.color;
                     ctx.lineWidth = 1.5;
@@ -930,14 +1196,14 @@
                     ctx.fillStyle = this.color;
                     ctx.fillRect(this.x, this.y, this.size, this.size);
                 }
-                
+
                 ctx.globalAlpha = 1;
             }
-            
+
             update() {
                 this.x += this.velX;
                 this.y += this.velY;
-                
+
                 // Wrap around
                 if (this.x < 0) this.x = this.canvasWidth;
                 if (this.x > this.canvasWidth) this.x = 0;
@@ -945,90 +1211,97 @@
                 if (this.y > this.canvasHeight) this.y = 0;
             }
         }
-        
+
         // Initialize Canvas
         const canvas = document.getElementById('animatedBackground');
-        const ctx = canvas.getContext('2d');
-        let particlesArray = [];
-        let animationFrameId;
-        
-        function initCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            
-            particlesArray = [];
-            const particleCount = (canvas.width * canvas.height) / 6700;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const x = Math.random() * canvas.width;
-                const y = Math.random() * canvas.height;
-                particlesArray.push(new Particle(x, y, canvas.width, canvas.height));
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let particlesArray = [];
+            let animationFrameId;
+
+            function initCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                particlesArray = [];
+                const particleCount = (canvas.width * canvas.height) / 6700;
+
+                for (let i = 0; i < particleCount; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    particlesArray.push(new Particle(x, y, canvas.width, canvas.height));
+                }
             }
-        }
-        
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-                particlesArray[i].draw(ctx);
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw(ctx);
+                }
+
+                animationFrameId = requestAnimationFrame(animate);
             }
-            
-            animationFrameId = requestAnimationFrame(animate);
-        }
-        
-        // Start animation
-        initCanvas();
-        animate();
-        
-        window.addEventListener('resize', () => {
+
+            // Start animation
             initCanvas();
-        });
-        
+            animate();
+
+            window.addEventListener('resize', () => {
+                initCanvas();
+            });
+        }
+
         // ==================== Scroll Reveal Animation ====================
         const revealElements = document.querySelectorAll('.reveal');
-        
+
         const revealOnScroll = () => {
             revealElements.forEach(element => {
                 const elementTop = element.getBoundingClientRect().top;
                 const windowHeight = window.innerHeight;
-                
+
                 if (elementTop < windowHeight - 100) {
                     element.classList.add('active');
                 }
             });
         };
-        
+
         window.addEventListener('scroll', revealOnScroll);
         revealOnScroll(); // Initial check
-        
+
         // ==================== Navbar Scroll Effect ====================
         const navbar = document.getElementById('navbar');
-        
+
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
+            if (navbar) {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
             }
         });
-        
+
         // ==================== Mobile Menu Toggle ====================
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const navLinks = document.getElementById('navLinks');
-        
-        mobileMenuBtn.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            mobileMenuBtn.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
-        });
-        
-        // Close mobile menu when clicking a link
-        navLinks.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                mobileMenuBtn.textContent = '☰';
+
+        if (mobileMenuBtn && navLinks) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                mobileMenuBtn.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
             });
-        });
+
+            // Close mobile menu when clicking a link
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('active');
+                    mobileMenuBtn.textContent = '☰';
+                });
+            });
+        }
     </script>
 </body>
+
 </html>
