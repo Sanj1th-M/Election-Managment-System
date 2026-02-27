@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../utils/api';
 
- 
+
 const ProfileModal = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState({
     currentPassword: '',
@@ -86,7 +86,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
             className="modal-content max-w-lg"
           >
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gradient">Password Reset</h2>
+              <h2 className="text-sm uppercase font-black tracking-widest text-zinc-400">Password Reset</h2>
               <button
                 onClick={onClose}
                 className="text-zinc-400 hover:text-white transition-colors"
@@ -122,7 +122,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">
+                <label className="block text-xs uppercase font-black tracking-widest text-zinc-500 mb-2">
                   Current Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -184,7 +184,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
               <hr className="border-white/5 my-4" />
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-zinc-300">New Username</label>
+                <label className="block text-xs uppercase font-black tracking-widest text-zinc-500 mb-2">New Username</label>
                 <input
                   type="text"
                   name="newUsername"
@@ -198,7 +198,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-zinc-300">
+                  <label className="block text-xs uppercase font-black tracking-widest text-zinc-500 mb-2">
                     New Password
                   </label>
                   <div className="relative">
@@ -285,7 +285,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-zinc-300">
+                  <label className="block text-xs uppercase font-black tracking-widest text-zinc-500 mb-2">
                     Confirm New Password
                   </label>
                   <div className="relative">

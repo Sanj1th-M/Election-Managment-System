@@ -386,7 +386,7 @@ const VoterDashboard = () => {
       <AntigravityBackground variant="digital" />
 
       {/* NAVIGATION HEADER */}
-      <nav className="sticky top-0 z-50 bg-zinc-950/70 backdrop-blur-2xl border-b border-white/5 px-6 py-4">
+      <nav className="sticky top-0 z-50 bg-zinc-950/70 backdrop-blur-2xl border-b border-white/5 px-4 md:px-6 py-4">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-lg shadow-white/10">
@@ -400,6 +400,7 @@ const VoterDashboard = () => {
             </div>
           </div>
 
+          {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-8">
             {['dashboard', 'results'].map(tab => (
               <button
@@ -413,6 +414,7 @@ const VoterDashboard = () => {
             ))}
           </div>
 
+          {/* Profile icon – visible on all sizes */}
           <button
             onClick={() => setCurrentTab('profile')}
             className="w-10 h-10 rounded-2xl border border-white/5 flex items-center justify-center bg-zinc-900 hover:border-white/20 transition-all"
@@ -422,16 +424,45 @@ const VoterDashboard = () => {
         </div>
       </nav>
 
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-zinc-950/90 backdrop-blur-2xl border-t border-white/5 flex justify-around items-center px-2 py-2 safe-area-pb">
+        {[
+          {
+            tab: 'dashboard', label: 'Dashboard', icon: (
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            )
+          },
+          {
+            tab: 'results', label: 'Results', icon: (
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            )
+          },
+
+        ].map(({ tab, label, icon }) => (
+          <button
+            key={tab}
+            onClick={() => setCurrentTab(tab)}
+            className={`flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl transition-all ${currentTab === tab
+              ? 'text-white bg-white/10'
+              : 'text-zinc-600 hover:text-zinc-400'
+              }`}
+          >
+            {icon}
+            <span className="text-[9px] font-black uppercase tracking-widest">{label}</span>
+          </button>
+        ))}
+      </div>
+
       {/* MAIN CONTENT CONTAINER */}
-      <main className="max-w-5xl mx-auto px-6 py-10 relative">
+      <main className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-10 relative pb-24 md:pb-10">
         {/* VIEW: DASHBOARD */}
         {currentTab === 'dashboard' && (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header Area */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-              <div>
-                <h2 className="text-4xl font-audiowide text-shimmer">STUDENT PORTAL</h2>
-                <p className="text-zinc-500 font-medium">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-2xl md:text-4xl font-audiowide text-shimmer">STUDENT PORTAL</h2>
+                <p className="text-zinc-500 font-medium break-words hyphens-auto">
                   Model Residential Polytechnic College, Kuzhalmannam
                 </p>
               </div>
@@ -454,11 +485,11 @@ const VoterDashboard = () => {
             {/* STATUS BOX: THE TRIPLE-STATE LOGIC */}
             {!status.electionActive ? (
               /* State 1: No Election Active */
-              <div className="p-12 rounded-[40px] border border-dashed border-zinc-800 bg-zinc-950/30 text-center">
+              <div className="p-6 md:p-12 rounded-[28px] md:rounded-[40px] border border-dashed border-zinc-800 bg-zinc-950/30 text-center">
                 <div className="w-16 h-16 bg-zinc-900 rounded-3xl flex items-center justify-center mx-auto mb-6">
                   <AlertCircle className="text-zinc-700" size={32} />
                 </div>
-                <h3 className="text-xl font-bold text-zinc-500">No Active Elections</h3>
+                <h3 className="text-xl font-bold text-zinc-500 uppercase">No Active Elections</h3>
                 <p className="text-zinc-600 max-w-sm mx-auto mt-2 text-sm">
                   There are currently no elections scheduled. Ballots will be available here when an
                   election is activated by the administration.
@@ -467,7 +498,7 @@ const VoterDashboard = () => {
             ) : (
               /* State 2 & 3: Active Election (Eligible vs Voted) */
               <div
-                className={`p-10 rounded-[48px] border transition-all duration-1000 ${status.hasVoted
+                className={`p-5 md:p-10 rounded-[32px] md:rounded-[48px] border transition-all duration-1000 ${status.hasVoted
                   ? 'bg-emerald-500/5 border-emerald-500/10 shadow-2xl shadow-emerald-500/5'
                   : 'bg-blue-600/5 border-blue-500/10 shadow-2xl shadow-blue-500/5'
                   }`}
@@ -483,7 +514,7 @@ const VoterDashboard = () => {
                       {status.hasVoted ? <ShieldCheck size={32} /> : <Users size={32} />}
                     </div>
                     <div>
-                      <h3 className="text-3xl font-black tracking-tight uppercase break-all">
+                      <h3 className="text-xl md:text-3xl font-black tracking-tight uppercase break-words hyphens-auto">
                         {status.election?.name || 'Academic Election'}
                       </h3>
                       <p className="text-zinc-500 max-w-sm mx-auto md:mx-0 mt-2 leading-relaxed">
@@ -524,7 +555,7 @@ const VoterDashboard = () => {
 
             {/* Dashboard Sub-Info */}
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-zinc-900/40 border border-white/5 p-8 rounded-[32px] group hover:border-white/10 transition-all">
+              <div className="bg-zinc-900/40 border border-white/5 p-4 md:p-8 rounded-xl md:rounded-[32px] group hover:border-white/10 transition-all">
                 <div className="flex items-center gap-3 mb-6">
                   <BookOpen size={20} className="text-zinc-600" />
                   <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
@@ -543,7 +574,7 @@ const VoterDashboard = () => {
                 </ul>
               </div>
 
-              <div className="bg-zinc-900/40 border border-white/5 p-8 rounded-[32px] group hover:border-white/10 transition-all">
+              <div className="bg-zinc-900/40 border border-white/5 p-4 md:p-8 rounded-xl md:rounded-[32px] group hover:border-white/10 transition-all">
                 <div className="flex items-center gap-3 mb-6">
                   <Bell size={20} className="text-zinc-600" />
                   <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
@@ -703,8 +734,8 @@ const VoterDashboard = () => {
         {currentTab === 'results' && (
           <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="text-center">
-              <h2 className="text-3xl font-black tracking-tighter uppercase flex items-center justify-center gap-4">
-                <Trophy className="text-yellow-500" size={32} />{' '}
+              <h2 className="text-3xl font-black tracking-tighter uppercase flex items-center justify-center gap-2">
+                <span className="material-symbols-outlined hidden md:inline" style={{ fontSize: '32px', lineHeight: 1 }}>emoji_events</span>{' '}
                 {liveMetrics.electionActive ? 'Live Metrics' : 'Election Results'}
               </h2>
               <p className="text-zinc-500 text-sm mt-3 font-medium uppercase tracking-widest">
@@ -825,7 +856,7 @@ const VoterDashboard = () => {
                 <div className="w-16 h-16 bg-zinc-900 rounded-3xl flex items-center justify-center mx-auto mb-6">
                   <AlertCircle className="text-zinc-700" size={32} />
                 </div>
-                <h3 className="text-xl font-bold text-zinc-500">No Active Election</h3>
+                <h3 className="text-xl font-bold text-zinc-500 uppercase">No Active Election</h3>
                 <p className="text-zinc-600 max-w-sm mx-auto mt-2 text-sm">
                   There are no upcoming elections or past results available at this time.
                 </p>

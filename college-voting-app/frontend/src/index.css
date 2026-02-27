@@ -225,6 +225,16 @@
     font-weight: 400 !important;
     font-style: normal !important;
   }
+
+  /* Hide scrollbar for pill tab strip while keeping scroll functional */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
 /* =====================================================
@@ -319,6 +329,28 @@
 
 .react-datepicker-popper {
   z-index: 9999 !important;
+}
+
+/* Mobile portal (withPortal) — full-screen centered overlay */
+.react-datepicker__portal {
+  @apply bg-black/80 backdrop-blur-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.react-datepicker__portal .react-datepicker {
+  @apply bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl;
+  font-size: 1rem;
+}
+
+.react-datepicker__portal .react-datepicker__header {
+  @apply bg-zinc-800 rounded-t-2xl;
+}
+
+.react-datepicker__portal .react-datepicker__day,
+.react-datepicker__portal .react-datepicker__time-list-item {
+  @apply text-zinc-200;
 }
 
 /* =====================================================

@@ -8,7 +8,7 @@
  * =====================================================
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ADMIN_ROUTE } from '../config/env';
@@ -54,6 +54,19 @@ const AdminDashboard = () => {
 
   // Refresh Trigger to reload tabs after actions
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  // Ref for the pill tab scroll strip
+  const scrollRef = useRef(null);
+
+  // Smoothly center the clicked tab within the scroll strip
+  const centerTab = (e) => {
+    const container = scrollRef.current;
+    const tab = e.currentTarget;
+    if (container && tab) {
+      const scrollPos = tab.offsetLeft - (container.offsetWidth / 2) + (tab.offsetWidth / 2);
+      container.scrollTo({ left: scrollPos, behavior: 'smooth' });
+    }
+  };
 
   // Auto-logout after 15 minutes
   useIdleTimer(() => {
@@ -254,60 +267,80 @@ const AdminDashboard = () => {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex justify-between items-center mb-8"
+          className="flex justify-between items-start mb-6 gap-3"
         >
-          <div>
-            <h1 className="text-4xl font-audiowide text-shimmer">ADMIN DASHBOARD</h1>
-            <p className="text-zinc-400 mt-1">Manage voting system</p>
+          {/* Title + Live Status */}
+          <div className="flex-1 min-w-0">
+            <h1 className="text-2xl md:text-4xl font-audiowide text-shimmer">ADMIN DASHBOARD</h1>
+            <p className="text-zinc-400 mt-1 text-sm md:text-base">Manage voting system</p>
           </div>
-          <div className="flex gap-4 items-center">
+          {/* Desktop header buttons */}
+          <div className="hidden md:flex gap-3 items-center shrink-0">
             <button
               onClick={() => setIsProfileModalOpen(true)}
               className="btn-secondary flex items-center gap-2"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               Profile
             </button>
-            <button onClick={handleLogout} className="btn-secondary">
-              Logout
+            <button onClick={handleLogout} className="btn-secondary">Logout</button>
+          </div>
+          {/* Mobile header buttons – icon only */}
+          <div className="flex md:hidden gap-2 items-center shrink-0">
+            <button
+              onClick={() => setIsProfileModalOpen(true)}
+              className="w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center bg-zinc-900 hover:border-white/20 transition-all"
+              aria-label="Profile"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </button>
+            <button
+              onClick={handleLogout}
+              className="w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center bg-zinc-900 hover:border-red-500/30 text-zinc-400 hover:text-red-400 transition-all"
+              aria-label="Logout"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
             </button>
           </div>
         </motion.div>
 
-        {/* Tabs */}
+        {/* Compact Horizontal Pill Tab Bar */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="glass-card p-2 mb-8"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mb-6"
         >
-          <div className="flex flex-wrap gap-2">
-            {['positions', 'candidates', 'voters', 'elections', 'results'].map(tab => (
+          {/* Scrollable pill strip */}
+          <div ref={scrollRef} className="flex overflow-x-auto whitespace-nowrap gap-2 pb-1 scrollbar-hide">
+            {[
+              { id: 'positions', label: 'Positions', icon: 'manage_accounts' },
+              { id: 'candidates', label: 'Candidates', icon: 'groups' },
+              { id: 'voters', label: 'Voters', icon: 'how_to_vote' },
+              { id: 'elections', label: 'Elections', icon: 'ballot' },
+              { id: 'results', label: 'Results', icon: 'bar_chart' },
+            ].map(tab => (
               <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 rounded-xl font-medium transition-all uppercase tracking-wider font-audiowide ${activeTab === tab
-                  ? 'bg-white/15 text-white'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                key={tab.id}
+                onClick={(e) => { centerTab(e); setActiveTab(tab.id); }}
+                className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-[11px] font-black uppercase tracking-widest font-audiowide transition-all duration-200 border shrink-0 ${activeTab === tab.id
+                  ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.25)]'
+                  : 'bg-white/5 backdrop-blur-md border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 hover:border-white/20'
                   }`}
               >
-                {tab}
+                <span className="material-symbols-outlined" style={{ fontSize: '16px', lineHeight: 1 }}>{tab.icon}</span>
+                {tab.label}
               </button>
             ))}
           </div>
+          {/* Thin accent rule below the strip */}
+          <div className="mt-3 h-px bg-gradient-to-r from-white/10 via-white/5 to-transparent" />
         </motion.div>
 
         {/* Tab Content */}
@@ -424,8 +457,8 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
   return (
     <div className="space-y-6">
       {/* Create Form */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Create Position</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Create Position</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="text"
@@ -495,13 +528,13 @@ const PositionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       </div>
 
       {/* Positions List */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Positions</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Positions</h2>
         {positions.length === 0 ? (
           <p className="text-zinc-400">No positions created yet</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="glass-table">
+          <div className="w-full overflow-x-auto">
+            <table className="glass-table min-w-[600px]">
               <thead>
                 <tr>
                   <th>Title</th>
@@ -626,8 +659,8 @@ const CandidatesTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
   return (
     <div className="space-y-6">
       {/* Create Form */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Add Candidate</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Add Candidate</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="text"
@@ -645,7 +678,7 @@ const CandidatesTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
             className="glass-input w-full h-24 resize-none"
             maxLength={200}
           />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <select
               value={formData.position_id}
               onChange={e => setFormData({ ...formData, position_id: e.target.value })}
@@ -689,8 +722,8 @@ const CandidatesTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       </div>
 
       {/* Candidates Grid */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Candidates</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Candidates</h2>
         {candidates.length === 0 ? (
           <p className="text-zinc-400">No candidates added yet</p>
         ) : (
@@ -769,8 +802,8 @@ const VotersTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
   return (
     <div className="space-y-6">
       {/* Create Form */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Add Voter</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Add Voter</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="text"
@@ -854,13 +887,13 @@ const VotersTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       </div>
 
       {/* Voters List */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Voters ({voters.length})</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Voters ({voters.length})</h2>
         {voters.length === 0 ? (
           <p className="text-zinc-400">No voters added yet</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="glass-table">
+          <div className="w-full overflow-x-auto">
+            <table className="glass-table min-w-[600px]">
               <thead>
                 <tr>
                   <th>Registration Number</th>
@@ -916,6 +949,25 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
     end_date: new Date(),
   });
   const [loading, setLoading] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+
+  // Convert Date → "YYYY-MM-DDTHH:MM" for datetime-local input
+  const toDatetimeLocal = (date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  // Convert datetime-local string → Date
+  const fromDatetimeLocal = (str) => str ? new Date(str) : new Date();
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handler = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
 
   useEffect(() => {
     fetchElections();
@@ -974,8 +1026,8 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
   return (
     <div className="space-y-6">
       {/* Create Form */}
-      <div className="glass-card p-6 relative z-50">
-        <h2 className="text-2xl font-semibold mb-4">Create Election</h2>
+      <div className="glass-card p-4 md:p-6 relative z-50">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Create Election</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="text"
@@ -986,32 +1038,52 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
             required
             maxLength={50}
           />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm mb-2 text-zinc-300">Start Date</label>
-              <DatePicker
-                selected={formData.start_date}
-                onChange={date => setFormData({ ...formData, start_date: date })}
-                showTimeSelect
-                timeFormat="HH:mm"
-                timeIntervals={15}
-                dateFormat="MMMM d, yyyy h:mm aa"
-                className="glass-input w-full"
-                required
-              />
+              {isMobile ? (
+                <input
+                  type="datetime-local"
+                  value={toDatetimeLocal(formData.start_date)}
+                  onChange={e => setFormData({ ...formData, start_date: fromDatetimeLocal(e.target.value) })}
+                  className="glass-input w-full"
+                  required
+                />
+              ) : (
+                <DatePicker
+                  selected={formData.start_date}
+                  onChange={date => setFormData({ ...formData, start_date: date })}
+                  showTimeSelect
+                  timeFormat="HH:mm"
+                  timeIntervals={15}
+                  dateFormat="MMMM d, yyyy h:mm aa"
+                  className="glass-input w-full"
+                  required
+                />
+              )}
             </div>
             <div>
               <label className="block text-sm mb-2 text-zinc-300">End Date</label>
-              <DatePicker
-                selected={formData.end_date}
-                onChange={date => setFormData({ ...formData, end_date: date })}
-                showTimeSelect
-                timeFormat="HH:mm"
-                timeIntervals={15}
-                dateFormat="MMMM d, yyyy h:mm aa"
-                className="glass-input w-full"
-                required
-              />
+              {isMobile ? (
+                <input
+                  type="datetime-local"
+                  value={toDatetimeLocal(formData.end_date)}
+                  onChange={e => setFormData({ ...formData, end_date: fromDatetimeLocal(e.target.value) })}
+                  className="glass-input w-full"
+                  required
+                />
+              ) : (
+                <DatePicker
+                  selected={formData.end_date}
+                  onChange={date => setFormData({ ...formData, end_date: date })}
+                  showTimeSelect
+                  timeFormat="HH:mm"
+                  timeIntervals={15}
+                  dateFormat="MMMM d, yyyy h:mm aa"
+                  className="glass-input w-full"
+                  required
+                />
+              )}
             </div>
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full">
@@ -1021,14 +1093,14 @@ const ElectionsTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
       </div>
 
       {/* Elections List */}
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Elections</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Elections</h2>
         {elections.length === 0 ? (
           <p className="text-zinc-400">No elections created yet</p>
         ) : (
           <div className="space-y-4">
             {elections.map(elec => (
-              <div key={elec.id} className="glass-card p-4 flex justify-between items-center">
+              <div key={elec.id} className="glass-card p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                   <h3 className="font-semibold text-lg">{elec.name}</h3>
                   <p className="text-zinc-400 text-sm">
@@ -1110,8 +1182,8 @@ const ResultsTab = () => {
   if (error) {
     return (
       <div className="glass-card p-8 text-center">
-        <div className="text-6xl mb-4">⚠️</div>
-        <h2 className="text-2xl font-bold mb-2">Cannot View Results</h2>
+        <span className="material-symbols-outlined text-zinc-500 mb-4" style={{ fontSize: '48px' }}>warning</span>
+        <h2 className="text-2xl font-bold mb-2 uppercase">Cannot View Results</h2>
         <p className="text-zinc-400">{error}</p>
       </div>
     );
@@ -1131,8 +1203,8 @@ const ResultsTab = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-card p-6">
-        <h2 className="text-2xl font-semibold mb-4">Election Results</h2>
+      <div className="glass-card p-4 md:p-6">
+        <h2 className="text-xs uppercase font-black tracking-widest text-zinc-500 mb-3">Election Results</h2>
         {Object.keys(groupedResults).length === 0 ? (
           <p className="text-zinc-400">No results available</p>
         ) : (
