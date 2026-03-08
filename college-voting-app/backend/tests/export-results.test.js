@@ -5,7 +5,7 @@
  * =====================================================
  */
 
- 
+
 
 const request = require('supertest');
 const pool = require('../config/db');
@@ -44,8 +44,8 @@ describe('GET /api/Admin@MRPC/export-results', () => {
         const loginRes = await request(app)
             .post('/api/Admin@MRPC/login')
             .send({
-                username: process.env.TEST_ADMIN_USER || 'admin',
-                password: process.env.TEST_ADMIN_PASS || 'admin123',
+                username: process.env.TEST_ADMIN_USER,
+                password: process.env.TEST_ADMIN_PASS,
             });
 
         adminCookie = loginRes.headers['set-cookie'];
