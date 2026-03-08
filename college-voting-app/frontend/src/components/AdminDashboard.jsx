@@ -20,6 +20,10 @@ import ConfirmationModal from './ConfirmationModal';
 import ProfileModal from './ProfileModal';
 import StatusModal from './StatusModal';
 import AntigravityBackground from './AntigravityBackground';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { Download } from 'lucide-react';
+
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -198,42 +202,9 @@ const AdminDashboard = () => {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors"
                   >
-                    {showPassword ? (
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-5 h-5"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-5 h-5"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                        />
-                      </svg>
-                    )}
+                    <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+                      {showPassword ? 'visibility_off' : 'visibility'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -280,12 +251,13 @@ const AdminDashboard = () => {
               onClick={() => setIsProfileModalOpen(true)}
               className="btn-secondary flex items-center gap-2"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>person</span>
               Profile
             </button>
-            <button onClick={handleLogout} className="btn-secondary">Logout</button>
+            <button onClick={handleLogout} className="btn-secondary flex items-center gap-2">
+              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
+              Logout
+            </button>
           </div>
           {/* Mobile header buttons – icon only */}
           <div className="flex md:hidden gap-2 items-center shrink-0">
@@ -294,18 +266,14 @@ const AdminDashboard = () => {
               className="w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center bg-zinc-900 hover:border-white/20 transition-all"
               aria-label="Profile"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+              <span className="material-symbols-outlined text-zinc-400" style={{ fontSize: '20px' }}>person</span>
             </button>
             <button
               onClick={handleLogout}
               className="w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center bg-zinc-900 hover:border-red-500/30 text-zinc-400 hover:text-red-400 transition-all"
               aria-label="Logout"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
+              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
             </button>
           </div>
         </motion.div>
@@ -836,20 +804,9 @@ const VotersTab = ({ openDeleteModal, refreshTrigger, showStatus }) => {
                 tabIndex={-1}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? (
-                  // Eye-off icon
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
-                ) : (
-                  // Eye icon
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
+                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
               </button>
             </div>
             {formData.password && (
@@ -1158,6 +1115,7 @@ const ResultsTab = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [pdfLoading, setPdfLoading] = useState(false);
 
   useEffect(() => {
     fetchResults();
@@ -1172,6 +1130,202 @@ const ResultsTab = () => {
       setError(err.response?.data?.error || 'Failed to fetch results');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleExportPDF = async () => {
+    setPdfLoading(true);
+    try {
+      const adminRoute = import.meta.env.VITE_ADMIN_ROUTE || 'Admin@MRPC';
+      const response = await api.get(`/${adminRoute}/export-results`);
+      const { metadata, results: exportData } = response.data;
+
+      // ── Format IST export timestamp ──────────────────────────────────────
+      const exportDate = new Date(metadata.exportedAt).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+
+      // ── Initialise PDF (A4, portrait) ────────────────────────────────────
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 14;
+      let curY = margin;
+
+      // ── Watermark (drawn first so it sits behind everything) ─────────────
+      doc.saveGraphicsState();
+      doc.setGState(new doc.GState({ opacity: 0.06 }));
+      doc.setFontSize(52);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(180, 180, 180);
+      doc.text('OFFICIAL RECORD', pageW / 2, pageH / 2, {
+        align: 'center',
+        angle: 45,
+        renderingMode: 'fill',
+      });
+      doc.restoreGraphicsState();
+
+      // ── Header block ─────────────────────────────────────────────────────
+      // Top rule
+      doc.setDrawColor(80, 80, 80);
+      doc.setLineWidth(0.6);
+      doc.line(margin, curY, pageW - margin, curY);
+      curY += 5;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(255, 255, 255);
+      // Use dark fill for the header area
+      doc.setFillColor(24, 24, 27);
+      doc.rect(0, 0, pageW, curY + 22, 'F');
+
+      // Re-draw on dark background
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Model Residential Polytechnic College, Kuzhalmannam', pageW / 2, 12, { align: 'center' });
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(180, 180, 200);
+      doc.text('Department of Computer Engineering', pageW / 2, 19, { align: 'center' });
+
+      doc.setFontSize(9);
+      doc.setTextColor(140, 140, 160);
+      doc.text('Election Results — Official Declaration', pageW / 2, 25, { align: 'center' });
+
+      curY = 33;
+
+      // Bottom rule of header
+      doc.setDrawColor(60, 60, 70);
+      doc.setLineWidth(0.4);
+      doc.line(margin, curY, pageW - margin, curY);
+      curY += 6;
+
+      // ── Metadata row ─────────────────────────────────────────────────────
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(200, 200, 210);
+      doc.text(`Election Year: 2026`, margin, curY);
+      doc.text(`Export Date/Time (IST): ${exportDate}`, pageW / 2, curY, { align: 'center' });
+      doc.text(`Admin ID: ${metadata.adminId}`, pageW - margin, curY, { align: 'right' });
+      curY += 8;
+
+      // Thin separator
+      doc.setDrawColor(50, 50, 60);
+      doc.line(margin, curY, pageW - margin, curY);
+      curY += 6;
+
+      // ── Results table ─────────────────────────────────────────────────────
+      const tableRows = exportData.map(row => [
+        row.position_title,
+        row.candidate_name,
+        String(row.vote_count),
+        row.percentage !== null ? `${row.percentage}%` : '0%',
+      ]);
+
+      autoTable(doc, {
+        startY: curY,
+        margin: { left: margin, right: margin },
+        head: [['Position', 'Candidate Name', 'Total Votes', 'Percentage']],
+        body: tableRows,
+        styles: {
+          font: 'helvetica',
+          fontSize: 9,
+          textColor: [220, 220, 230],
+          fillColor: [18, 18, 22],
+          lineColor: [50, 50, 60],
+          lineWidth: 0.3,
+          cellPadding: 3.5,
+        },
+        headStyles: {
+          fillColor: [24, 24, 27],
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 9.5,
+          halign: 'center',
+          lineColor: [70, 70, 80],
+          lineWidth: 0.5,
+        },
+        alternateRowStyles: {
+          fillColor: [26, 26, 32],
+        },
+        columnStyles: {
+          0: { cellWidth: 48, fontStyle: 'bold', textColor: [200, 200, 220] },
+          1: { cellWidth: 'auto' },
+          2: { cellWidth: 28, halign: 'center' },
+          3: { cellWidth: 28, halign: 'center', textColor: [160, 210, 160] },
+        },
+        didDrawPage: (data) => {
+          // Page number footer
+          const pg = data.pageNumber;
+          const tot = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(100, 100, 110);
+          doc.text(`Page ${pg} of ${tot}`, pageW - margin, pageH - 6, { align: 'right' });
+          doc.text('MRPC Election Management System', margin, pageH - 6);
+        },
+      });
+
+      // ── Signature section ─────────────────────────────────────────────────
+      const sigY = doc.lastAutoTable.finalY + 14;
+
+      // Only draw on current page if space allows
+      if (sigY + 30 < pageH - 10) {
+        doc.setDrawColor(70, 70, 80);
+        doc.setLineWidth(0.3);
+        doc.line(margin, sigY, pageW - margin, sigY);
+
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'italic');
+        doc.setTextColor(120, 120, 130);
+        doc.text(
+          'This document is an official declaration of election results. Any alteration is a punishable offence.',
+          pageW / 2, sigY + 5, { align: 'center' }
+        );
+
+        // Signature lines
+        const sigLineY = sigY + 20;
+        const leftSigX = margin + 20;
+        const rightSigX = pageW - margin - 55;
+        const sigLineLen = 55;
+
+        doc.setDrawColor(90, 90, 100);
+        doc.setLineWidth(0.5);
+        doc.line(leftSigX, sigLineY, leftSigX + sigLineLen, sigLineY);
+        doc.line(rightSigX, sigLineY, rightSigX + sigLineLen, sigLineY);
+
+        doc.setFontSize(7.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(140, 140, 150);
+        doc.text('Returning Officer', leftSigX + sigLineLen / 2, sigLineY + 4, { align: 'center' });
+        doc.text('HOD, Dept. of Computer Engineering', rightSigX + sigLineLen / 2, sigLineY + 4, { align: 'center' });
+      }
+
+      // ── Digital verification line ─────────────────────────────────────────
+      const lastPage = doc.internal.getNumberOfPages();
+      doc.setPage(lastPage);
+      doc.setFontSize(7);
+      doc.setTextColor(70, 70, 80);
+      doc.setFont('helvetica', 'italic');
+      doc.text(
+        `Digital Verification: Generated by MRPC-EMS v1.0 | Admin: ${metadata.adminId} | ${exportDate} IST`,
+        pageW / 2, pageH - 10, { align: 'center' }
+      );
+
+      // ── Save ─────────────────────────────────────────────────────────────
+      doc.save('MRPC_Election_Results_2026.pdf');
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      alert(err.response?.data?.error || 'Failed to generate PDF. Please try again.');
+    } finally {
+      setPdfLoading(false);
     }
   };
 
@@ -1191,7 +1345,6 @@ const ResultsTab = () => {
 
   // Group results by position (only positions with candidates)
   const groupedResults = results.reduce((acc, result) => {
-    // Only create position group if there's an actual candidate
     if (result.candidate_name) {
       if (!acc[result.position_title]) {
         acc[result.position_title] = [];
@@ -1235,6 +1388,19 @@ const ResultsTab = () => {
             ))}
           </div>
         )}
+
+        {/* Download Official Results button — bottom-right, glassmorphic */}
+        <div className="flex justify-end mt-8">
+          <button
+            id="download-results-pdf"
+            onClick={handleExportPDF}
+            disabled={pdfLoading || results.length === 0}
+            className="bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 px-6 py-3 rounded-2xl backdrop-blur-md transition-all duration-200 font-black flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Download size={18} />
+            {pdfLoading ? 'Generating PDF...' : 'Download Official Results'}
+          </button>
+        </div>
       </div>
     </div>
   );

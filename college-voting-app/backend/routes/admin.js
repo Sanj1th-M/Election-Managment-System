@@ -674,6 +674,80 @@ router.get(
 );
 
 /**
+ * GET /api/admin/export-results
+ * Export election results as structured JSON for PDF generation
+ * Protected by verifyAdmin (global), rate-limited by apiLimiter
+ * Logs to Audit_Logs for transparency
+ */
+router.get(
+  '/export-results',
+  apiLimiter,
+  asyncHandler(async (req, res) => {
+    const { isPastDeadlineIST } = require('../utils/timeUtils');
+
+    // Auto-stop any expired active elections before checking
+    const activeElections = await pool.query(
+      'SELECT id, end_date FROM Elections WHERE is_active = TRUE'
+    );
+
+    for (const election of activeElections.rows) {
+      if (isPastDeadlineIST(election.end_date)) {
+        await pool.query('UPDATE Elections SET is_active = FALSE WHERE id = $1', [election.id]);
+        await logAudit(req.adminUser, `Auto-stopped election (expired): ID ${election.id}`);
+      }
+    }
+
+    // Check if any election has ended
+    const endedElectionCheck = await pool.query(
+      'SELECT id FROM Elections WHERE is_active = FALSE AND end_date < NOW() LIMIT 1'
+    );
+
+    if (endedElectionCheck.rows.length === 0) {
+      return res.status(403).json({
+        error: 'No completed election found. Results can only be exported after an election ends.',
+      });
+    }
+
+    // Block export while an election is live
+    const activeCheck = await pool.query('SELECT id FROM Elections WHERE is_active = TRUE');
+    if (activeCheck.rows.length > 0) {
+      return res.status(403).json({
+        error: 'Cannot export results while an election is active.',
+      });
+    }
+
+    // Aggregate vote counts with per-position percentage using a window function
+    // Parameterized query — no template literals (OWASP A03 compliance)
+    const results = await pool.query(`
+      SELECT
+        p.title          AS position_title,
+        c.name           AS candidate_name,
+        COUNT(v.id)      AS vote_count,
+        ROUND(
+          COUNT(v.id) * 100.0 /
+          NULLIF(SUM(COUNT(v.id)) OVER (PARTITION BY p.id), 0),
+        2) AS percentage
+      FROM Positions p
+      INNER JOIN Candidates c ON c.position_id = p.id
+      LEFT JOIN  Votes v     ON v.candidate_id = c.id
+      GROUP BY p.id, p.title, p.display_order, c.id, c.name
+      ORDER BY p.display_order, vote_count DESC
+    `);
+
+    // Log the export action for audit transparency
+    await logAudit(req.adminUser, `Exported election results PDF`);
+
+    res.json({
+      metadata: {
+        adminId: req.adminUser,
+        exportedAt: new Date().toISOString(),
+      },
+      results: results.rows,
+    });
+  })
+);
+
+/**
  * GET /api/admin/audit-logs
  * Get audit logs with pagination
  * SECURITY FIX: Strict integer validation to prevent injection
